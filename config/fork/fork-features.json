@@ -629,6 +629,27 @@
         "surface": "desktop",
         "steps": "Use the e2e-mode build and an untracked tests/e2e/zz-proof-devbox-cert.spec.ts based on proof-shots.spec.template.ts with test.use({ orcaAppExtraArgs: [\"--host-resolver-rules=MAP orca-e2e.3.us-west-2.devbox.internal.samsara.com 127.0.0.1\"] }). Start startLocalHttpsServer({ hostname: <that host> }) from tests/e2e/helpers/local-https-test-server.ts (self-signed localhost certificate), open a browser tab on its URL and screenshot the certificate warning. AFTER shows a Proceed Anyway (Unsafe) button; click it and screenshot the page heading Local HTTPS request 1 with __localTlsState {asset:true, webSocket:true}. BEFORE (upstream/main) shows the same warning with no Proceed button. Real devbox check: open https://<user>.<n>.us-west-2.devbox.internal.samsara.com:3000/ and click Proceed Anyway."
       }
+    },
+    {
+      "id": "browser-devbox-workspace-page-links",
+      "title": "Open links from desktop pages in devbox workspaces as desktop tabs (backport of upstream bda4b7c9449, #44335)",
+      "commits": [],
+      "paths": [
+        "src/renderer/src/hooks/ipc-events/browser-state-ipc-bridge.ts",
+        "src/renderer/src/lib/browser-page-tab-opening.ts"
+      ],
+      "unit": [
+        "src/renderer/src/hooks/ipc-events/browser-state-open-link-profile.test.ts",
+        "src/renderer/src/lib/browser-page-tab-opening.test.ts"
+      ],
+      "unitSupport": [],
+      "mobile": [],
+      "e2e": ["tests/e2e/paired-local-page-new-tab-links.spec.ts"],
+      "checks": [],
+      "appProof": {
+        "surface": "desktop",
+        "steps": "Use the e2e-mode build and an untracked tests/e2e/zz-proof-paired-local-links.spec.ts copied from tests/e2e/paired-local-page-new-tab-links.spec.ts with shot()/record() from proof-shots.spec.template.ts, run with SKIP_BUILD=1 ORCA_BACKGROUND_LAUNCH=1 playwright --project electron-headless. Launch launchHeadlessPairedRuntimeHost({ withoutBrowser: true }) (a server that cannot stream, like a devbox), pair a client, select the runtime worktree, and createBrowserTab(worktreeId, startBrowserLinkServer().sourceUrl, { browserRuntimeEnvironmentId: null }). Cmd-click #modifier-link via guest sendInputEvent, then right-click #external-link and choose Open Link In Orca Browser, focus the /destination tab and screenshot. AFTER: three tabs all pinnedLocal and the Linked destination page renders, no remote-browser-pane. BEFORE: Cmd-click opens nothing and the context-menu tab is a Remote browser pane with Cannot reach the remote server. This backport becomes redundant once the fork syncs past upstream bda4b7c9449."
+      }
     }
   ]
 }

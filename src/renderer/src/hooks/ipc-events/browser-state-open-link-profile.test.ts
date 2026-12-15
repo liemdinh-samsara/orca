@@ -1,18 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { createBrowserTabMock, dispatchEventMock, storeState } = vi.hoisted(() => ({
-  createBrowserTabMock: vi.fn(),
-  dispatchEventMock: vi.fn(),
-  storeState: {
-    value: {} as Record<string, unknown>
+const { createBrowserTabMock, dispatchEventMock, storeState, workspaceRuntime } = vi.hoisted(() => {
+  const workspaceRuntime: { environmentId: string | null } = { environmentId: null }
+  return {
+    createBrowserTabMock: vi.fn(),
+    dispatchEventMock: vi.fn(),
+    storeState: {
+      value: {} as Record<string, unknown>
+    },
+    workspaceRuntime
   }
-}))
+})
 
 vi.mock('../../store', () => ({
   useAppStore: { getState: () => storeState.value }
 }))
 vi.mock('@/lib/worktree-runtime-owner', () => ({
-  runtimeEnvironmentIdOrLocalUnlessTwin: () => null
+  runtimeEnvironmentIdOrLocalUnlessTwin: () => workspaceRuntime.environmentId
 }))
 vi.mock('@/components/browser-pane/describe-page/live-browser-url-registry', () => ({
   rememberLiveBrowserUrl: vi.fn()
@@ -67,6 +71,38 @@ describe('link-opened Orca tabs', () => {
     createBrowserTabMock.mockReset()
     dispatchEventMock.mockReset()
     createBrowserTabMock.mockReturnValue({ id: 'new-tab', activePageId: 'new-page' })
+    workspaceRuntime.environmentId = null
+  })
+
+  // A devbox-owned workspace still draws its pinned-local pages here, so their links must open here too.
+  it('opens a local page link in a server-owned workspace as a local tab', () => {
+    workspaceRuntime.environmentId = 'devbox-runtime'
+    storeState.value = {
+      browserPagesByWorkspace: {
+        'workspace-1': [
+          {
+            id: 'page-1',
+            workspaceId: 'workspace-1',
+            worktreeId: 'worktree-1',
+            browserRuntimeEnvironmentId: null
+          }
+        ]
+      },
+      browserTabsByWorktree: {},
+      createBrowserTab: createBrowserTabMock
+    }
+
+    captureOpenLinkHandler()({
+      browserPageId: 'page-1',
+      url: 'https://docs.example.com/guide',
+      activate: false
+    })
+
+    expect(createBrowserTabMock).toHaveBeenCalledWith(
+      'worktree-1',
+      'https://docs.example.com/guide',
+      expect.objectContaining({ activate: false, browserRuntimeEnvironmentId: null })
+    )
   })
 
   it('inherits the opener tab session so an isolated profile cannot leak into the default one', () => {

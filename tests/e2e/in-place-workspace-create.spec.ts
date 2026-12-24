@@ -121,6 +121,20 @@ async function openComposerDialog(page: Page): Promise<Locator> {
   return dialog
 }
 
+// Upstream mounts the branch, nest-under and checkout rows only once Advanced (and More options) is open.
+async function expandComposerOptions(dialog: Locator): Promise<void> {
+  const advanced = dialog.getByRole('button', { name: 'Advanced', exact: true })
+  if ((await advanced.getAttribute('aria-expanded')) !== 'true') {
+    await advanced.click()
+  }
+  await expect(advanced).toHaveAttribute('aria-expanded', 'true')
+  const moreOptions = dialog.getByRole('button', { name: 'More options', exact: true })
+  if (await moreOptions.isVisible()) {
+    await moreOptions.click()
+  }
+  await expect(dialog.getByText('Note', { exact: true })).toBeVisible()
+}
+
 async function closeComposerDialog(page: Page, dialog: Locator): Promise<void> {
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden({ timeout: 10_000 })
@@ -136,22 +150,24 @@ test('composer hides the git-only fields for an in-place project', async ({ orca
     // Control: the fixture project is a plain git project, so the git-only fields exist.
     await updateActiveRepo(orcaPage, repoId, { inPlaceWorkspaces: false })
     const gitDialog = await openComposerDialog(orcaPage)
+    await expandComposerOptions(gitDialog)
     await expect(gitDialog.getByText(/Create From/i).first()).toBeAttached()
     await expect(gitDialog.getByLabel('Branch from', { exact: true })).toBeAttached()
-    await expect(gitDialog.getByText('Branch name', { exact: true })).toBeAttached()
-    await expect(gitDialog.getByText('Parent worktree', { exact: true })).toBeAttached()
-    await expect(gitDialog.getByText('Only available for local Git projects.')).toHaveCount(0)
+    await expect(gitDialog.getByRole('textbox', { name: 'Branch', exact: true })).toBeAttached()
+    await expect(gitDialog.getByText('Nest under', { exact: true })).toBeAttached()
+    await expect(gitDialog.getByText('Checkout', { exact: true })).toBeAttached()
     await closeComposerDialog(orcaPage, gitDialog)
 
     await updateActiveRepo(orcaPage, repoId, { inPlaceWorkspaces: true })
     const inPlaceDialog = await openComposerDialog(orcaPage)
+    await expandComposerOptions(inPlaceDialog)
     await expect(inPlaceDialog.getByText(/Workspace name/i).first()).toBeAttached()
     await expect(inPlaceDialog.getByText(/Create From/i)).toHaveCount(0)
     await expect(inPlaceDialog.getByLabel('Branch from', { exact: true })).toHaveCount(0)
-    await expect(inPlaceDialog.getByText('Branch name', { exact: true })).toHaveCount(0)
-    await expect(inPlaceDialog.getByText('Parent worktree', { exact: true })).toHaveCount(0)
-    // Sparse checkout stays listed but is disabled, like a folder project.
-    await expect(inPlaceDialog.getByText('Only available for local Git projects.')).toBeAttached()
+    await expect(inPlaceDialog.getByRole('textbox', { name: 'Branch', exact: true })).toHaveCount(0)
+    await expect(inPlaceDialog.getByText('Nest under', { exact: true })).toHaveCount(0)
+    // Sparse checkout is hidden, as upstream now does for folder projects.
+    await expect(inPlaceDialog.getByText('Checkout', { exact: true })).toHaveCount(0)
     await closeComposerDialog(orcaPage, inPlaceDialog)
   } finally {
     await updateActiveRepo(orcaPage, repoId, { inPlaceWorkspaces: false }).catch(() => undefined)
@@ -179,6 +195,8 @@ test('project settings show the in-place switch and start folder', async ({ orca
 
     const repoSettings = orcaPage.locator(`[data-settings-section="repo-${repoId}"]`)
     await expect(repoSettings).toBeVisible({ timeout: 10_000 })
+    // Upstream's project settings hub moved worktree options onto their own subpage.
+    await repoSettings.getByRole('button', { name: /^Worktrees & files/ }).click()
     const inPlaceSwitch = repoSettings.getByRole('switch', {
       name: 'Create workspaces without git worktrees'
     })

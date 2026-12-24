@@ -1,19 +1,23 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
-import type { Locator, Page } from '@stablyai/playwright-test'
-import { removeWorktreeViaStore } from './helpers/dead-terminal'
-import { expect, test } from './helpers/orca-app'
-import { openSidebarWorkspaceComposer } from './helpers/sidebar-project-dialog'
-import { getActiveWorktreeId, waitForActiveWorktree, waitForSessionReady } from './helpers/store'
-import { createTerminalTabFromMenu } from './helpers/terminal-tab-menu'
+import { expect, type Locator, type Page } from '@stablyai/playwright-test'
+import { removeWorktreeViaStore } from './terminal/input/dead-terminal'
+import { test } from './desktop/electron-fixtures/orca-app'
+import { openSidebarWorkspaceComposer } from './workspaces/sidebar/sidebar-project-dialog'
+import {
+  getActiveWorktreeId,
+  waitForActiveWorktree,
+  waitForSessionReady
+} from './desktop/renderer-probes/store'
+import { createTerminalTabFromMenu } from './terminal/layout/terminal-tab-menu'
+import { waitForActivePanePtyId } from './terminal/input/terminal'
 import {
   execInTerminal,
-  waitForActivePanePtyId,
   waitForActiveTerminalManager,
   waitForTerminalOutput
-} from './helpers/terminal'
-import { waitForPtyShellEcho } from './terminal-pty-readiness'
+} from './terminal/layout/terminal-pane-operations'
+import { waitForPtyShellEcho } from './terminal/lifecycle/terminal-pty-readiness'
 
 // Why: every test toggles the shared seeded project's in-place setting, so parallel workers collide.
 test.describe.configure({ mode: 'serial' })

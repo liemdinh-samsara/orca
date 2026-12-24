@@ -2,17 +2,17 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import type { Page } from '@stablyai/playwright-test'
-import { expect, test } from './helpers/orca-app'
-import { quotePosixShell } from '../../src/shared/shell-argument-quoting'
+import { expect, type Page } from '@stablyai/playwright-test'
+import { test } from './desktop/electron-fixtures/orca-app'
+import { quotePosixShell } from '../../src/shared/shell/launch/shell-argument-quoting'
 import {
+  MANAGED_SSH_HARNESS_REMOVED,
   launchManagedWorkspace,
   relaunchManagedApp,
-  skipUnlessManagedDockerHost,
   withManagedHost
-} from './helpers/orcad-managed-workspace'
+} from './remote/managed-ssh/host-lifecycle/orcad-managed-workspace'
 
-skipUnlessManagedDockerHost()
+test.skip(true, MANAGED_SSH_HARNESS_REMOVED)
 
 // Why one origin: Orca files both checkouts under one project, which is what lets them nest.
 const ORIGIN = 'https://github.com/orca-e2e/cross-host-nesting.git'
@@ -125,7 +125,7 @@ test('nests a managed devbox workspace under a Mac workspace of the same project
       await page.screenshot({ path: testInfo.outputPath('cross-host-nested.png') })
       // The desktop holds the edge; the devbox's own lineage refresh must not wipe it.
       const desktopLineage = await page.evaluate(() => window.api.worktrees.listLineage())
-      expect(desktopLineage.lineage[childId]?.parentWorktreeId).toBe(parentId)
+      expect(desktopLineage.lineage?.[childId]?.parentWorktreeId).toBe(parentId)
       await page.evaluate(
         (hostId) => window.__store!.getState().fetchWorktreeLineage({ executionHostId: hostId }),
         `runtime:${workspace.environmentId}` as const

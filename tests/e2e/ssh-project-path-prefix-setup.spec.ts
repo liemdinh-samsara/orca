@@ -1,16 +1,16 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import type { Page } from '@stablyai/playwright-test'
-import { expect, test } from './helpers/orca-app'
-import { quotePosixShell } from '../../src/shared/shell-argument-quoting'
+import { expect, type Page } from '@stablyai/playwright-test'
+import { test } from './desktop/electron-fixtures/orca-app'
+import { quotePosixShell } from '../../src/shared/shell/launch/shell-argument-quoting'
 import {
+  MANAGED_SSH_HARNESS_REMOVED,
   launchManagedWorkspace,
-  skipUnlessManagedDockerHost,
   withManagedHost
-} from './helpers/orcad-managed-workspace'
+} from './remote/managed-ssh/host-lifecycle/orcad-managed-workspace'
 
-skipUnlessManagedDockerHost()
+test.skip(true, MANAGED_SSH_HARNESS_REMOVED)
 
 // Why one origin: both checkouts must land in one project for the devbox to count as its host.
 const ORIGIN = 'https://github.com/orca-e2e/path-prefix-setup.git'

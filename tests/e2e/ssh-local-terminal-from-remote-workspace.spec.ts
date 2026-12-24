@@ -6,12 +6,12 @@ import { expect, type Page } from '@stablyai/playwright-test'
 import { test } from './desktop/electron-fixtures/orca-app'
 import { quotePosixShell } from '../../src/shared/shell/launch/shell-argument-quoting'
 import {
+  MANAGED_SSH_HARNESS_REMOVED,
   launchManagedWorkspace,
-  skipUnlessManagedDockerHost,
   withManagedHost
-} from './helpers/orcad-managed-workspace'
+} from './remote/managed-ssh/host-lifecycle/orcad-managed-workspace'
 
-skipUnlessManagedDockerHost()
+test.skip(true, MANAGED_SSH_HARNESS_REMOVED)
 
 // Why: mirrors FLOATING_TERMINAL_WORKTREE_ID; specs avoid importing renderer/shared modules.
 const FLOATING_WORKTREE_ID = 'global-floating-terminal'

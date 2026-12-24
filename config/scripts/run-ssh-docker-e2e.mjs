@@ -1,5 +1,5 @@
 import { runProcessSync } from '@orca/process-host'
-import { resolvePnpmCliInvocation } from './pnpm-cli-invocation.mjs'
+import { resolvePnpmCliInvocation } from './tool-invocation/pnpm-cli-invocation.mjs'
 
 const rawExtraArgs = process.argv.slice(2)
 const extraArgs = rawExtraArgs[0] === '--' ? rawExtraArgs.slice(1) : rawExtraArgs

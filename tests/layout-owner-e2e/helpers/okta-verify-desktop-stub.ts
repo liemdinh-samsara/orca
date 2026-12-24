@@ -1,6 +1,6 @@
 import { createServer, type Server } from 'node:http'
 import type { Page } from '@stablyai/playwright-test'
-import { OKTA_VERIFY_LOOPBACK_PORTS } from '../../../src/main/browser/browser-route-session-policy'
+import { OKTA_VERIFY_LOOPBACK_PORTS } from '../../../src/main/browser/routing/sessions/browser-route-session-policy'
 
 /** Stands in for Okta Verify on a free one of its loopback ports, on the desktop itself. */
 export async function startDesktopAuthenticatorStub(): Promise<{ server: Server; port: number }> {

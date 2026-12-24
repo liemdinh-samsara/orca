@@ -52,7 +52,7 @@ export function buildRunPlan(registry, opts = {}) {
     step(kind, name, pnpm.command, [...pnpm.prefixArgs, ...args], extra)
   const runtime = (kind, name) =>
     step(kind, name, process.execPath, [
-      'config/scripts/ensure-native-runtime.mjs',
+      'config/scripts/native-build/node-addons/ensure-native-runtime.mjs',
       '--runtime=node'
     ])
   const units = featureTestGroups(features, 'unit')

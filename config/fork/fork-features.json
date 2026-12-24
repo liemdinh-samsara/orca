@@ -668,6 +668,27 @@
         "surface": "desktop",
         "steps": "Power assertions are only visible in macOS, so prove the real service in stock Electron with no window: bundle it with node_modules/.bin/esbuild src/main/power/agent-awake-service.ts --bundle --platform=node --external:electron --format=cjs, then run a tiny Electron main script (add app.on('window-all-closed', () => {})) that does `new AgentAwakeService({ powerMonitor: null })`, `setMode('on')`, waits ~1.5s, and prints the lines of `pmset -g assertions` that contain its own pid and its caffeinate child, then `setMode('off')` and prints them again. With the default Keep screen on off, caffeinate holds PreventUserIdleSystemSleep/PreventSystemSleep and no PreventUserIdleDisplaySleep; repeat with `{ platform: 'win32' }` to force the Electron fallback and see NoIdleSleepAssertion, not NoDisplaySleepAssertion. Calling setKeepScreenOn(true) is the only way to see a display hold; both clear on 'off'."
       }
+    },
+    {
+      "id": "mobile-skills-mid-prompt",
+      "title": "Phone chat '/' skill menu opens after other words in a message (upstream ships this; the fork guards it)",
+      "commits": ["41ceef2c51"],
+      "paths": [
+        "mobile/src/session/native-chat/composer/menus/use-mobile-native-chat-composer-menu.ts",
+        "src/shared/native-chat/input/composer/native-chat-composer-autocomplete.ts",
+        "src/shared/native-chat/input/composer/native-chat-picker-triggers.ts"
+      ],
+      "unit": [],
+      "unitSupport": [],
+      "mobile": [
+        "mobile/src/session/native-chat/composer/menus/use-mobile-native-chat-composer-menu-mid-prompt.test.ts"
+      ],
+      "e2e": [],
+      "checks": [],
+      "appProof": {
+        "surface": "mobile",
+        "steps": "iOS Simulator paired with an isolated headless host (memory orca-mobile-simulator-proof-recipe: dist Orca.app run with --serve --mobile-pairing, short profile dir, --password-store=basic --use-mock-keychain, ORCA_BACKGROUND_LAUNCH=1; Release simulator build with ARCHS=arm64; tap/type through `orca emulator attach <udid> --worktree path:<repo>`). In a throwaway workspace with a skill ~/.claude/skills/liem-test-skill/SKILL.md in the throwaway HOME, open a Claude chat on the phone and type 'fix this then /liem': the menu lists /liem-test-skill; tapping it leaves 'fix this then /liem-test-skill '. Typing 'open src/main' or 'run /usr/bin' opens no menu. Screenshot with `xcrun simctl io <udid> screenshot`, then delete the workspace and stop the host."
+      }
     }
   ]
 }

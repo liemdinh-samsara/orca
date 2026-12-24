@@ -226,6 +226,9 @@ export abstract class BrowserManagerGuestNavigationPolicy extends BrowserManager
       this.settleUserAgentDemand(guest)
       // Committing makes the hidden error obsolete; a later abort must not restore it.
       this.clearedLoadErrorsByGuestId.delete(guest.id)
+      // Electron emits did-navigate only for non-error commits, so a failure from a superseded attempt
+      // (the first load finishing after Proceed retried it) must not outlive this page.
+      this.loadErrorsByGuestId.delete(guest.id)
       recordGuestHttpStatus(this.httpStatusByGuestId, guest, url, httpResponseCode)
       this.siteDisplayController?.onMainFrameNavigationCommitted(guest.id)
       // Offscreen pages have no renderer to publish their committed URL.

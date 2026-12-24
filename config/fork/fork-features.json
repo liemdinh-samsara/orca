@@ -620,6 +620,7 @@
       "commits": [],
       "paths": [
         "src/main/browser/certificate-trust/browser-certificate-trust-controller.ts",
+        "src/main/browser/guest-lifecycle/manager/navigation/browser-manager-guest-navigation-policy.ts",
         "src/shared/browser-certificate-proceed-hosts.ts",
         "src/shared/browser/navigation/browser-url.ts",
         "tests/e2e/browser/local-https/local-https-test-server.ts",
@@ -627,6 +628,7 @@
       ],
       "unit": [
         "src/main/browser/certificate-trust/browser-certificate-trust-controller.devbox.test.ts",
+        "src/main/browser/guest-lifecycle/manager/navigation/browser-manager-superseded-load-failure.test.ts",
         "src/shared/browser-certificate-proceed-hosts.test.ts"
       ],
       "unitSupport": [],

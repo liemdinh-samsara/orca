@@ -203,7 +203,7 @@ type ProviderSegmentProps = {
 export function ClippedRowProviderSegment(props: ProviderSegmentProps): React.JSX.Element {
   const [ref, onScreen] = useSectionOnScreen('viewport')
   return (
-    <span ref={ref} className="inline-flex items-center">
+    <span ref={ref} data-usage-chip={props.p?.provider} className="inline-flex items-center">
       <ProviderSegment {...props} countdownActive={onScreen} />
     </span>
   )

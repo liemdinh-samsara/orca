@@ -58,7 +58,7 @@ test('shows credit-only usage in the status bar and usage popover', async ({ orc
   await ensureTerminalVisible(orcaPage)
   await pushUsage(orcaPage)
 
-  const footer = orcaPage.locator('.status-bar-usage-cluster')
+  const footer = orcaPage.locator('[data-usage-row]')
   await expect(footer.locator('[data-usage-chip="claude"]')).toContainText('$19.60 / $1,000')
   await expect(footer.locator('[data-usage-chip="codex"]')).toContainText('2%')
 

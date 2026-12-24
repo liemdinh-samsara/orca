@@ -15,7 +15,7 @@ import {
   resolveWorkspaceStartCwd
 } from '../../../shared/workspace-start-path'
 import { getSshConnectionManager } from '../../ssh/targets/ssh-target-registry'
-import { resolveRemoteDirectory } from '../ssh/ssh-browse'
+import { resolveRemoteDirectory } from '../../ssh/filesystem/ssh-remote-directory-browse'
 import {
   buildProjectHostSetupResult,
   setupExistingFolderOnHost

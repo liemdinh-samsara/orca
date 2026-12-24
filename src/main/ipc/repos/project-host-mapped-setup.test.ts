@@ -29,7 +29,7 @@ vi.mock('node:fs', async (importOriginal) => ({
 vi.mock('../../ssh/targets/ssh-target-registry', () => ({
   getSshConnectionManager: () => ({ getConnection: () => mocks.connection.current })
 }))
-vi.mock('../ssh/ssh-browse', () => ({
+vi.mock('../../ssh/filesystem/ssh-remote-directory-browse', () => ({
   resolveRemoteDirectory: async (_conn: object, path: string) =>
     mocks.remoteDirs.has(path) ? path : null
 }))

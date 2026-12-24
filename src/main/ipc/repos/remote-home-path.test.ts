@@ -8,7 +8,9 @@ const mocks = vi.hoisted(() => {
 vi.mock('../../ssh/targets/ssh-target-registry', () => ({
   getSshConnectionManager: () => ({ getConnection: () => mocks.connection.current })
 }))
-vi.mock('../ssh/ssh-browse', () => ({ resolveRemoteDirectory: mocks.resolveRemoteDirectory }))
+vi.mock('../../ssh/filesystem/ssh-remote-directory-browse', () => ({
+  resolveRemoteDirectory: mocks.resolveRemoteDirectory
+}))
 
 import { resolveRemoteHomePath } from './remote-home-path'
 

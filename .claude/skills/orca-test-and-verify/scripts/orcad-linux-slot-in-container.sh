@@ -18,6 +18,11 @@ tar -C /work --exclude=node_modules --exclude=./out --exclude=./dist --exclude=.
 cd /build
 pnpm install --frozen-lockfile --ignore-scripts
 export CC=gcc CXX=g++ PYTHON=/opt/python/cp312-cp312/bin/python3
+# Why: since v1.4.3xx each slot bundles the Rust orca-terminal-host; same rustup install as node-server-tests.yml.
+if ! command -v cargo >/dev/null 2>&1; then
+  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable >/dev/null
+  export PATH="$HOME/.cargo/bin:$PATH"
+fi
 pnpm build:orcad-prebuilds --slot="$slot"
 pnpm build:orcad-prebuilds --require-slots "$slot"
 pnpm build:orcad-prebuilds --slot="$slot" --smoke

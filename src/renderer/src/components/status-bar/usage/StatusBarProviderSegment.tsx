@@ -24,7 +24,6 @@ import {
   isSpendWithoutLimit
 } from '../../../../../shared/agent-usage/display/usage-provider-windows'
 import { ProviderIcon } from './provider-usage-labels'
-import { USAGE_WARNING_PERCENT } from './usage-health-tone'
 import { UsageBar } from './usage-meter'
 import { UsageErrorAlert, getUsageChipDescription } from './UsageErrorAlert'
 import {
@@ -36,6 +35,9 @@ import { getTightestUsageSection, getUsageHeadlineSection } from './usage-headli
 import { formatBareUsagePercentage } from './usage-percentage-label'
 import { formatUsageChipTitle } from './usage-chip-title'
 import { ApiSpendChip } from './ApiSpendChip'
+import { CreditUsage } from './credit-usage'
+import { getProviderLetter } from './provider-letter'
+import { getCreditOnlyUsageSummary, getUsageTone } from '../usage-credit-summary'
 import { formatBalanceOnlyLabel, formatCompactExtraUsage } from './format-compact-extra-usage'
 import { useTranslate, useIntlLocale } from '@/i18n/use-translate'
 import {
@@ -135,45 +137,11 @@ export function ProviderLetterBadge({ p }: { p: ProviderRateLimits }): React.JSX
 }
 
 /**
- * A provider at 80%+ used keeps its chip when the status bar runs out of room, whatever % display
+ * A provider at 80%+ used (or of its spend cap) keeps its chip when the status bar runs out of room, whatever % display
  * the user chose. Why 80: the status bar's original threshold; it drives collapsing, not color.
  */
 export function isUsageUrgent(p: ProviderRateLimits): boolean {
-  const tightest = getTightestUsageSection(p, undefined, 'all')
-  return tightest !== null && clampUsedPercent(tightest.window.usedPercent) >= USAGE_WARNING_PERCENT
-}
-
-function getProviderLetter(provider: ProviderRateLimits['provider']): string {
-  switch (provider) {
-    case 'claude':
-      return 'C'
-    case 'gemini':
-      return 'G'
-    case 'opencode-go':
-      return 'O'
-    case 'kimi':
-      return 'K'
-    case 'antigravity':
-      return 'A'
-    case 'minimax':
-      return 'M'
-    case 'grok':
-      return 'R'
-    case 'cursor':
-      return 'U'
-    case 'copilot':
-      return 'P'
-    case 'zcode':
-      return 'Z'
-    case 'muse':
-      return 'S'
-    case 'deepseek':
-      return 'D'
-    case 'mistral-vibe':
-      return 'V'
-    case 'codex':
-      return 'X'
-  }
+  return getUsageTone(p) === 'urgent'
 }
 
 // Treat 99.5% as capped to tolerate rounding before revealing spendable overage.
@@ -369,8 +337,10 @@ export function ProviderSegment({
     p.status === 'error' &&
     !isUsageStatusNotice(p) &&
     (!calm || calmClock - p.updatedAt > CALM_STALE_USAGE_MAX_AGE_MS)
+  // Why: a credit-only reading replaces upstream's balance and spend-cap window with "$spent / $limit".
+  const credit = template ? null : getCreditOnlyUsageSummary(p, t)
   const showBalance =
-    isExtraUsageActive(p) || (sections.length > 0 && isSpendWithoutLimit(p.extraUsage))
+    !credit && (isExtraUsageActive(p) || (sections.length > 0 && isSpendWithoutLimit(p.extraUsage)))
   const showGroupedPools =
     mode === 'verbose' && groupedBuckets.length > 0 && groupedBuckets.length === sections.length
   const sectionPoolLabels =
@@ -378,7 +348,7 @@ export function ProviderSegment({
       ? createPoolGroupLabelIndex(p.buckets)
       : undefined
 
-  const balanceLabel = sections.length === 0 ? formatBalanceOnlyLabel(p, t) : ''
+  const balanceLabel = credit?.text ?? (sections.length === 0 ? formatBalanceOnlyLabel(p, t) : '')
 
   // Why the form, not barMode: a narrow Detailed chip is a bare percent too, so it needs the name.
   const compactTitle =
@@ -389,7 +359,7 @@ export function ProviderSegment({
   return (
     <span className={chipClass} title={compactTitle}>
       <ProviderIcon provider={provider} size={12} />
-      {!template && mode === 'verbose' && tightest && !compact ? (
+      {!template && !credit && mode === 'verbose' && tightest && !compact ? (
         <MiniBar usedPct={clampUsedPercent(tightest.window.usedPercent)} display={display} />
       ) : null}
       {template ? (
@@ -402,9 +372,12 @@ export function ProviderSegment({
           now={activeNow}
         />
       ) : balanceLabel ? (
-        <span className={compactBar ? 'tabular-nums text-foreground' : 'tabular-nums'}>
-          {balanceLabel}
-        </span>
+        <CreditUsage
+          credit={credit ?? { text: balanceLabel, spentPercent: null }}
+          showBar={mode === 'verbose' && !compact}
+          compactBar={compactBar}
+          display={display}
+        />
       ) : (
         sections.map((section, index) => (
           <React.Fragment key={section.key}>

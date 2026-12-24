@@ -26,11 +26,8 @@ import { ProviderLetterBadge, ProviderSegment } from './usage/StatusBarProviderS
 import { UsageOverflowChip } from './usage/usage-overflow-chip'
 import { UsageRow } from './usage/UsageRosterPanel'
 import { getUsageRosterRowState } from './usage/usage-roster-row-state'
-import { getCreditOnlyUsageSummary } from './usage-credit-summary'
+import { getCreditOnlyUsageSummary, getUsageTone } from './usage-credit-summary'
 import { getVisibleUsageProvider } from './composition/status-bar-provider-visibility'
-
-// Removed upstream with the fork's credit-aware chip tone; kept so the owner-decision suite compiles.
-declare const getUsageTone: (p: ProviderRateLimits) => 'normal' | 'warning' | 'urgent'
 
 type SpendFields = {
   balance?: number | null
@@ -156,8 +153,8 @@ describe('credit-only usage in the status bar', () => {
   )
 })
 
-// Fails since v1.4.321: upstream's status bar shows the balance instead; owner decides retirement or a port.
-describe('credit-only spend summary in the status bar (replaced upstream)', () => {
+// Why: the fork keeps "$spent / $limit" over upstream's balance label and monthly spend-cap window.
+describe('credit-only spend summary in the status bar', () => {
   it('renders the spend in the footer chip', () => {
     const markup = renderToStaticMarkup(
       <ProviderSegment p={claudeCredits()} compact={false} display="used" />
@@ -249,5 +246,57 @@ describe('credit-only spend summary in the status bar (replaced upstream)', () =
     )
     expect(markup).toContain('$19.60 / $1,000')
     expect(markup).not.toContain('data-usage-bar')
+  })
+})
+
+// Why: upstream's main process mirrors a capped seat's spend into `monthly`, so live snapshots carry it.
+describe('credit-only spend with the spend-cap monthly window main reports', () => {
+  function withSpendCapWindow(usedPercent = 1.96): ProviderRateLimits {
+    return {
+      ...claudeCredits(),
+      monthly: { usedPercent, windowMinutes: 43_200, resetsAt: null, resetDescription: null }
+    }
+  }
+
+  it('still summarizes the spend instead of the mirrored window', () => {
+    expect(getCreditOnlyUsageSummary(withSpendCapWindow())).toEqual({
+      text: '$19.60 / $1,000',
+      spentPercent: 1.96
+    })
+  })
+
+  it('leaves a monthly window that is not the spend cap to the window meters', () => {
+    expect(getCreditOnlyUsageSummary(withSpendCapWindow(40))).toBeNull()
+  })
+
+  it('renders one spend bar and the spend in the footer chip', () => {
+    const markup = renderToStaticMarkup(
+      <ProviderSegment p={withSpendCapWindow()} compact={false} display="used" />
+    )
+    expect(markup).toContain('$19.60 / $1,000')
+    expect(markup.match(/data-usage-bar/g)).toHaveLength(1)
+  })
+
+  it('shows the spend and its credits bar in the usage popover row', () => {
+    const p = withSpendCapWindow()
+    const markup = renderToStaticMarkup(
+      <UsageRow
+        p={p}
+        display="used"
+        state={getUsageRosterRowState(p, true)}
+        showSignInAction={false}
+        now={0}
+      />
+    )
+    expect(markup).toContain('$19.60 / $1,000')
+    expect(markup).toContain('credits')
+    expect(markup.match(/data-usage-bar/g)).toHaveLength(1)
+  })
+
+  it('names the spend in the overflow title', () => {
+    const markup = renderToStaticMarkup(
+      <UsageOverflowChip hidden={[withSpendCapWindow()]} providerCount={1} display="used" />
+    )
+    expect(markup).toContain('title="Also: Claude $19.60 / $1,000"')
   })
 })

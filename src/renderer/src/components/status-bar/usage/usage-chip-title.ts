@@ -13,6 +13,7 @@ import type { Translate } from '@/i18n/use-translate'
 import type { StatusBarUsageSection } from '../composition/status-bar-usage-sections'
 import { formatUsagePercentageLabel } from './usage-percentage-label'
 import { formatBalanceOnlyLabel } from './format-compact-extra-usage'
+import { getCreditOnlyUsageSummary } from '../usage-credit-summary'
 
 /**
  * What a compact chip stands for, named in full: "Claude Fable 96% used", "Cursor Models 64% used".
@@ -25,8 +26,9 @@ export function formatUsageChipTitle(
   t: Translate
 ): string {
   const providerName = getProviderDisplayName(p.provider)
-  if (!headline) {
-    const balance = formatBalanceOnlyLabel(p, t)
+  const credit = getCreditOnlyUsageSummary(p, t)
+  if (!headline || credit) {
+    const balance = credit?.text ?? formatBalanceOnlyLabel(p, t)
     return balance ? `${providerName} ${balance}` : providerName
   }
   const name = headline.label

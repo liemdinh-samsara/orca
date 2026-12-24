@@ -36,6 +36,8 @@ import { getBlockedUsageWindows } from '../../../../../shared/agent-usage/rate-l
 import { PrepaidBalanceRosterSummary } from './PrepaidBalanceDetails'
 import { UsageRosterRowSummary } from './UsageRosterRowSummary'
 import { UsageNoteInfo } from './UsageNoteInfo'
+import { CreditSpendMetric } from './credit-usage'
+import { getCreditOnlyUsageSummary } from '../usage-credit-summary'
 
 type ProviderId = ProviderRateLimits['provider']
 
@@ -64,9 +66,13 @@ export function UsageRow({
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
-  const sections = usedSections(p, t)
+  // Why: a credit-only spend ("$19.60 / $1,000") stands in for upstream's balance and spend-cap window.
+  const credit = getCreditOnlyUsageSummary(p, t)
+  const sections = credit ? [] : usedSections(p, t)
   // Why: a balance with no windows is the row's only reading, so it replaces the status text.
-  const balanceOnly = sections.length === 0 && !p.prepaidBalance && hasExtraUsageBalance(p)
+  const balanceOnly =
+    sections.length === 0 && !p.prepaidBalance && (credit !== null || hasExtraUsageBalance(p))
+  const balanceText = credit?.text ?? formatCompactExtraUsage(p.extraUsage, t)
   const showSpend = isSpendWithoutLimit(p.extraUsage) || balanceOnly
   const hasUsage = sections.length > 0 || Boolean(p.prepaidBalance) || showSpend
   const name = getUsageRowProviderName(p)
@@ -176,7 +182,7 @@ export function UsageRow({
             ) : null}
             {showSpend ? (
               <span className="ml-auto shrink-0 text-[12px] font-medium tabular-nums">
-                {formatCompactExtraUsage(p.extraUsage, t)}
+                {balanceText}
               </span>
             ) : null}
             {action ? <span className="ml-auto shrink-0">{action}</span> : null}
@@ -187,7 +193,7 @@ export function UsageRow({
             <span className={pulseClass}>
               {balanceOnly ? (
                 <span className="text-[12px] font-medium tabular-nums text-foreground">
-                  {formatCompactExtraUsage(p.extraUsage, t)}
+                  {balanceText}
                 </span>
               ) : (
                 <UsageRosterRowSummary p={p} display={display} now={now} />
@@ -224,6 +230,8 @@ export function UsageRow({
         <div className={pulseClass}>
           <PrepaidBalanceRosterSummary balance={p.prepaidBalance} />
         </div>
+      ) : showDetails && credit ? (
+        <CreditSpendMetric credit={credit} display={display} pulseClass={pulseClass} />
       ) : null}
     </div>
   )

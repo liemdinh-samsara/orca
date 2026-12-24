@@ -1,6 +1,9 @@
 import { existsSync } from 'node:fs'
-import type { Repo } from '../shared/repo-types'
-import { getRepoExecutionHostId, LOCAL_EXECUTION_HOST_ID } from '../shared/execution-host'
+import type { Repo } from '../shared/repository/repo-types'
+import {
+  getRepoExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID
+} from '../shared/execution-host/execution-host'
 import { resolveWorkspaceStartCwd } from '../shared/workspace-start-path'
 
 /** The project's start folder inside `workspacePath`, or undefined when unset or missing locally. */
@@ -17,4 +20,16 @@ export function resolveProjectStartFolderCwd(
     return undefined
   }
   return cwd
+}
+
+/** Where a structured chat starts: the project's start folder when set, else the workspace. */
+export function resolveStructuredChatStartPath(
+  worktree: { path: string; taskFolderRoot?: string | null },
+  repo: Repo | null | undefined
+): string {
+  // A multi-repo Task Folder spans repos, so no single project's start folder applies.
+  if (worktree.taskFolderRoot) {
+    return worktree.taskFolderRoot
+  }
+  return resolveProjectStartFolderCwd(worktree.path, repo) ?? worktree.path
 }

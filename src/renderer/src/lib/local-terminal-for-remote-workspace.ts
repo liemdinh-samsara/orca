@@ -1,11 +1,15 @@
-import { getRepoExecutionHostId, LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host'
-import { getProjectHostSetupForRepo } from '../../../shared/project-host-setup-lookup'
+import {
+  getRepoExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID
+} from '../../../shared/execution-host/execution-host'
+import { getProjectHostSetupForRepo } from '../../../shared/project/host-setup/project-host-setup-lookup'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../shared/workspace/identity/floating-workspace-id'
 import { getRepoIdFromWorktreeId } from '../../../shared/worktree/id'
 import { resolveWorkspaceStartCwd } from '../../../shared/workspace-start-path'
 import type { AppState } from '@/store/types'
 import { useAppStore } from '@/store'
-import { createFloatingWorkspaceTerminalTab } from './floating-workspace-tab-creation'
-import { revealFloatingWorkspacePanel } from './floating-workspace-panel-reveal'
+import { openNewTerminalTabInWorkspace } from '@/store/terminals/tabs/creation/terminal-active-workspace-creation'
+import { revealFloatingWorkspacePanel } from '@/components/floating-terminal/workspace/floating-workspace-panel-reveal'
 
 type LocalProjectFolderState = Pick<AppState, 'repos' | 'projectHostSetups' | 'worktreesByRepo'>
 
@@ -47,9 +51,15 @@ export async function openLocalTerminalForRemoteWorkspace(worktreeId: string): P
   const folder = resolveLocalProjectFolder(useAppStore.getState(), worktreeId)
   // Why the round trip: main swaps in a folder that exists when the checkout has moved.
   const startupCwd = folder ? await window.api.app.getFloatingTerminalCwd({ path: folder }) : ''
-  const state = useAppStore.getState()
   // Why the floating workspace: it is local by construction, while every tab of an SSH
   // workspace is saved and restored with that host.
-  revealFloatingWorkspacePanel(state)
-  await createFloatingWorkspaceTerminalTab(state, undefined, undefined, startupCwd || undefined)
+  if (!revealFloatingWorkspacePanel(useAppStore.getState())) {
+    return
+  }
+  await openNewTerminalTabInWorkspace(
+    useAppStore.getState,
+    FLOATING_TERMINAL_WORKTREE_ID,
+    useAppStore.getState().activeGroupIdByWorktree[FLOATING_TERMINAL_WORKTREE_ID],
+    startupCwd ? { startupCwd } : {}
+  )
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { UNRESOLVED_OWNER_HOST_ID } from '../../../shared/execution-host'
+import { UNRESOLVED_OWNER_HOST_ID } from '../../../shared/execution-host/execution-host'
 import type { AppState } from '../store/types'
 import { workspaceRunsOnAnotherMachine } from './remote-workspace-host'
 

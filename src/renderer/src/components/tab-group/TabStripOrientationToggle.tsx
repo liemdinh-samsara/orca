@@ -1,7 +1,7 @@
 import { PanelLeft, PanelTop } from 'lucide-react'
-import { useAppStore } from '../../store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 
 export function TabStripOrientationToggle({
   worktreeId,
@@ -14,10 +14,11 @@ export function TabStripOrientationToggle({
   isVertical: boolean
   className: string
 }): React.JSX.Element {
-  const setTabGroupStripOrientation = useAppStore((state) => state.setTabGroupStripOrientation)
+  const t = useTranslate()
+  const setTabGroupStripOrientation = useAppStoreKey('setTabGroupStripOrientation')
   const label = isVertical
-    ? translate('components.tab.group.TabStripOrientationToggle.horizontal', 'Show tabs on top')
-    : translate('components.tab.group.TabStripOrientationToggle.vertical', 'Show tabs on the side')
+    ? t('components.tab.group.TabStripOrientationToggle.horizontal', 'Show tabs on top')
+    : t('components.tab.group.TabStripOrientationToggle.vertical', 'Show tabs on the side')
   return (
     <Tooltip>
       <TooltipTrigger asChild>

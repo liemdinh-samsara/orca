@@ -1,6 +1,6 @@
 import React from 'react'
-import { useAppStore } from '@/store'
-import type { NeedsProjectHostOption } from './new-workspace-composer-card-props'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import type { NeedsSetupProjectHostOption as NeedsProjectHostOption } from '@/lib/workspace/creation/project-host-setup-options'
 
 type MappedProjectLocationOptions = {
   onProjectHostSetupChange?: (setupId: string) => void
@@ -18,7 +18,7 @@ export function useMappedProjectLocation({
   handleSetLocation: (option: NeedsProjectHostOption) => void
 } {
   const [suggestedPath, setSuggestedPath] = React.useState<string | null>(null)
-  const setupProjectMappedFolder = useAppStore((state) => state.setupProjectMappedFolder)
+  const setupProjectMappedFolder = useAppStoreKey('setupProjectMappedFolder')
   // Why a ref: the caller passes a fresh opener each render; the callback stays stable.
   const openDialogRef = React.useRef(openDialog)
   openDialogRef.current = openDialog

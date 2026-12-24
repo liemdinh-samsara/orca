@@ -2,7 +2,7 @@ import { createRequire } from 'node:module'
 import type { ExpoConfig } from 'expo/config'
 import * as Notifications from 'expo-notifications'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { getDevicePushToken } from './push-token'
+import { getDevicePushToken } from './push-registration/push-token'
 
 vi.mock('expo-notifications', () => ({ getDevicePushTokenAsync: vi.fn() }))
 

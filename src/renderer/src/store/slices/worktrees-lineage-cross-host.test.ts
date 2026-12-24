@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AppState } from '../types'
-import { makeLineage, makeWorktree } from './worktrees-slice-test-fixtures'
+import type { WorktreeLineage } from '../../../../shared/worktree/lineage-types'
+import { makeWorktree } from './worktrees/worktree.test-fixture'
 import {
   createTestStore,
   mockApi,
@@ -12,6 +13,19 @@ import {
 vi.mock('sonner', () => ({
   toast: { warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(), dismiss: vi.fn() }
 }))
+
+function makeLineage(overrides: Partial<WorktreeLineage> = {}): WorktreeLineage {
+  return {
+    worktreeId: 'repo1::/path/child',
+    worktreeInstanceId: 'child-instance',
+    parentWorktreeId: 'repo1::/path/parent',
+    parentWorktreeInstanceId: 'parent-instance',
+    origin: 'manual',
+    capture: { source: 'manual-action', confidence: 'explicit' },
+    createdAt: 1,
+    ...overrides
+  }
+}
 
 const PROJECT = 'github:acme/mono'
 const macParent = makeWorktree({

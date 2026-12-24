@@ -4,7 +4,7 @@
 import { act, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { CLOSE_ALL_CONTEXT_MENUS_EVENT } from '@/lib/close-all-context-menus'
+import { CLOSE_ALL_CONTEXT_MENUS_EVENT } from '@/lib/overlay-interaction/close-all-context-menus'
 import { TabStripBlankAreaMenu } from './TabStripBlankAreaMenu'
 
 const storeMock = vi.hoisted(() => {
@@ -12,7 +12,7 @@ const storeMock = vi.hoisted(() => {
   return { reopenClosedTab: vi.fn(() => true), state }
 })
 
-vi.mock('@/hooks/useShortcutLabel', () => ({
+vi.mock('@/lib/keyboard/useShortcutLabel', () => ({
   useOptionalShortcutLabel: () => '⇧⌘T'
 }))
 
@@ -45,7 +45,7 @@ vi.mock('@/i18n/i18n', () => ({
   translate: (_key: string, fallback: string) => fallback
 }))
 
-vi.mock('@/lib/client-creation-action-error', () => ({
+vi.mock('@/lib/workspace/creation/surface-policy/client-creation-action-error', () => ({
   showClientCreationActionError: vi.fn()
 }))
 

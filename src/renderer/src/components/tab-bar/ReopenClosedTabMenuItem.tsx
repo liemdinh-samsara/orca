@@ -2,10 +2,10 @@ import { RotateCcw } from 'lucide-react'
 import { ContextMenuItem, ContextMenuShortcut } from '@/components/ui/context-menu'
 import { DropdownMenuItem, DropdownMenuShortcut } from '@/components/ui/dropdown-menu'
 import { useAppStore } from '@/store'
-import { canReopenClosedTab } from '@/store/slices/recently-closed-tabs'
-import { useOptionalShortcutLabel } from '@/hooks/useShortcutLabel'
-import { showClientCreationActionError } from '@/lib/client-creation-action-error'
-import { translate } from '@/i18n/i18n'
+import { canReopenClosedTab } from '@/store/slices/tabs/recently-closed-tabs'
+import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
+import { showClientCreationActionError } from '@/lib/workspace/creation/surface-policy/client-creation-action-error'
+import { useTranslate } from '@/i18n/use-translate'
 
 /** Chrome's "Reopen closed tab": the same cross-type restore as the tab.reopenClosed shortcut. */
 export function ReopenClosedTabMenuItem({
@@ -15,6 +15,7 @@ export function ReopenClosedTabMenuItem({
   worktreeId: string
   menuKind?: 'dropdown' | 'context'
 }): React.JSX.Element {
+  const t = useTranslate()
   const canReopen = useAppStore((state) => canReopenClosedTab(state, worktreeId))
   const shortcut = useOptionalShortcutLabel('tab.reopenClosed')
   const Item = menuKind === 'context' ? ContextMenuItem : DropdownMenuItem
@@ -31,7 +32,7 @@ export function ReopenClosedTabMenuItem({
       }}
     >
       <RotateCcw className="size-3.5" />
-      {translate('components.tab.bar.ReopenClosedTabMenuItem.label', 'Reopen Closed Tab')}
+      {t('components.tab.bar.ReopenClosedTabMenuItem.label', 'Reopen Closed Tab')}
       {shortcut ? <Shortcut>{shortcut}</Shortcut> : null}
     </Item>
   )

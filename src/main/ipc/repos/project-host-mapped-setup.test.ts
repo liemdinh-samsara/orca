@@ -2,9 +2,9 @@ import type * as FsModule from 'node:fs'
 import type * as OsModule from 'node:os'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Store } from '../../persistence/loading-store/store'
-import type { Repo } from '../../../shared/repo-types'
-import type { RepoHostTarget } from '../../../shared/repo-host-identity'
-import type { ProjectHostSetup } from '../../../shared/project-types'
+import type { Repo } from '../../../shared/repository/repo-types'
+import type { RepoHostTarget } from '../../../shared/repository/repo-host-identity'
+import type { ProjectHostSetup } from '../../../shared/project/project-types'
 
 const mocks = vi.hoisted(() => {
   const connection: { current?: object } = { current: {} }
@@ -41,7 +41,11 @@ vi.mock('./project-host-existing-folder-setup', () => ({
   buildProjectHostSetupResult: mocks.buildProjectHostSetupResult
 }))
 
-import { setupProjectAtMappedPath } from './project-host-mapped-setup'
+import { setupProjectAtMappedPath as setupWithMetadata } from './project-host-mapped-setup'
+
+const metadata = { enqueueRepositoryMetadata: vi.fn(), resolveRepositoryMetadata: vi.fn() }
+const setupProjectAtMappedPath = (store: Store, args: Parameters<typeof setupWithMetadata>[1]) =>
+  setupWithMetadata(store, args, metadata)
 
 const PROJECT = 'github:acme/mono'
 const DEVBOX = 'ssh:devbox4'
@@ -140,13 +144,17 @@ describe('setupProjectAtMappedPath', () => {
       hostId: DEVBOX
     })
 
-    expect(mocks.setupExistingFolderOnHost).toHaveBeenCalledWith(store, {
-      projectId: PROJECT,
-      hostId: DEVBOX,
-      displayName: 'mono',
-      path: '/home/ubuntu/co/mono',
-      kind: 'git'
-    })
+    expect(mocks.setupExistingFolderOnHost).toHaveBeenCalledWith(
+      store,
+      {
+        projectId: PROJECT,
+        hostId: DEVBOX,
+        displayName: 'mono',
+        path: '/home/ubuntu/co/mono',
+        kind: 'git'
+      },
+      metadata
+    )
     expect(updateRepo).toHaveBeenCalledWith(expect.objectContaining({ id: 'devbox-repo' }), {
       workspaceStartPath: 'projects/ray',
       inPlaceWorkspaces: true

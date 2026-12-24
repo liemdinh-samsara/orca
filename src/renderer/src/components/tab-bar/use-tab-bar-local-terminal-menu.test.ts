@@ -1,17 +1,25 @@
+// @vitest-environment happy-dom
+import { cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { stubHeadlessReact } from './tab-bar-windows-shell-launch-render-stubs'
-import {
-  appStoreSnapshot,
-  resetAppStoreSnapshot,
-  useAppStoreExport
-} from './tab-bar-windows-shell-launch-test-harness'
-import { buildTabCreateMenuOptions } from './tab-create-menu-options'
-import type { TabBarCreateMenuController } from './use-tab-bar-create-menu-controller'
+import { buildTabCreateMenuOptions } from './create-menu/tab-create-menu-options'
+import type { TabBarCreateMenuController } from './create-menu/tab-bar-create-menu-contract'
 import { useTabBarLocalTerminalMenu } from './use-tab-bar-local-terminal-menu'
 
-const mocks = vi.hoisted(() => ({ openLocalTerminal: vi.fn(), toastError: vi.fn() }))
-vi.mock('react', async () => await stubHeadlessReact())
-vi.mock('../../store', () => ({ useAppStore: useAppStoreExport }))
+const mocks = vi.hoisted(() => ({
+  openLocalTerminal: vi.fn(),
+  toastError: vi.fn(),
+  state: { repos: [] as { id: string; connectionId: string | null }[] }
+}))
+vi.mock('../../store', () => ({
+  useAppStore: <T>(selector: (state: object) => T): T =>
+    selector({
+      ...mocks.state,
+      worktreesByRepo: { repo: [{ id: 'repo::remote', repoId: 'repo' }] },
+      folderWorkspaces: [],
+      projectGroups: [],
+      runtimeEnvironments: []
+    })
+}))
 vi.mock('sonner', () => ({ toast: { error: mocks.toastError } }))
 vi.mock('@/lib/local-terminal-for-remote-workspace', () => ({
   openLocalTerminalForRemoteWorkspace: mocks.openLocalTerminal
@@ -33,43 +41,37 @@ function controller(
     selectPickerAgent: vi.fn(),
     launchAgentRow: vi.fn(),
     createMenuOptions: options,
-    newTabMenuOpen: false,
-    setNewTabMenuOpen: vi.fn(),
     setCreateMenuQuery: vi.fn(),
     windowsShellEntries: undefined,
+    shellLaunchTarget: (shell) => shell,
     handleSelectCreateMenuOption: vi.fn(),
     launchAgentFromNewTabEntry: vi.fn(),
-    runPendingNewTabMenuFocusAfterClose: vi.fn(),
-    clearPendingNewTabMenuFocusOnUnmount: vi.fn(),
-    queueNewActiveTerminalFocusAfterNewTabMenuClose: vi.fn(),
-    queueTerminalTabFocusAfterNewTabMenuClose: vi.fn(),
-    queueFocusAfterNewTabMenuClose: vi.fn(),
     showStaticCreateMenuItems: true
   }
 }
 
-function RenderMenu(base: TabBarCreateMenuController, terminalOnly = false) {
-  return useTabBarLocalTerminalMenu(base, { worktreeId: 'repo::remote', terminalOnly })
+function renderMenu(base: TabBarCreateMenuController, terminalOnly = false) {
+  return renderHook(() =>
+    useTabBarLocalTerminalMenu(base, { worktreeId: 'repo::remote', terminalOnly })
+  ).result.current
 }
 
 describe('useTabBarLocalTerminalMenu', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.openLocalTerminal.mockResolvedValue(undefined)
-    resetAppStoreSnapshot()
-    vi.stubGlobal('window', {})
-    appStoreSnapshot.repos = [{ id: 'repo', connectionId: 'ssh-1' }]
-    appStoreSnapshot.worktreesByRepo = {
-      repo: [{ id: 'repo::remote', repoId: 'repo' }]
-    }
+    mocks.state.repos = [{ id: 'repo', connectionId: 'ssh-1' }]
   })
 
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    cleanup()
+    Reflect.deleteProperty(window, '__ORCA_WEB_CLIENT__')
+  })
 
   it('returns the base controller by identity for a local workspace', () => {
-    appStoreSnapshot.repos = [{ id: 'repo', connectionId: null }]
+    mocks.state.repos = [{ id: 'repo', connectionId: null }]
     const base = controller()
-    expect(RenderMenu(base)).toBe(base)
+    expect(renderMenu(base)).toBe(base)
   })
 
   it.each([false, true])('inserts after the last terminal option (shell menu: %s)', (shellMenu) => {
@@ -88,7 +90,7 @@ describe('useTabBarLocalTerminalMenu', () => {
         : undefined
     })
     const base = controller(options)
-    const result = RenderMenu(base)
+    const result = renderMenu(base)
     const lastTerminalIndex = options.findLastIndex(
       (option) => option.kind === 'new-terminal' || option.kind === 'new-terminal-shell'
     )
@@ -113,7 +115,7 @@ describe('useTabBarLocalTerminalMenu', () => {
       hasSimulator: false,
       simulatorIsGoTo: false
     })
-    const result = RenderMenu(controller(options), true)
+    const result = renderMenu(controller(options), true)
     expect(result.createMenuOptions).toBe(options)
     expect(options).toEqual([])
     result.openLocalTerminal?.()
@@ -122,7 +124,7 @@ describe('useTabBarLocalTerminalMenu', () => {
 
   it('routes local terminal selection separately and forwards every other menu option', () => {
     const base = controller()
-    const result = RenderMenu(base)
+    const result = renderMenu(base)
     const local = result.createMenuOptions.find((option) => option.kind === 'new-local-terminal')
     expect(local).toBeDefined()
     if (!local) {
@@ -150,10 +152,23 @@ describe('useTabBarLocalTerminalMenu', () => {
     expect(mocks.openLocalTerminal).toHaveBeenCalledTimes(1)
   })
 
-  it('returns the base unchanged for an SSH workspace in the web client', () => {
-    vi.stubGlobal('window', { __ORCA_WEB_CLIENT__: true })
+  it("returns the base unchanged in a teammate's shared workspace", () => {
     const base = controller()
-    expect(RenderMenu(base)).toBe(base)
+    expect(
+      renderHook(() =>
+        useTabBarLocalTerminalMenu(base, {
+          worktreeId: 'repo::remote',
+          terminalOnly: false,
+          teammateWorkspace: true
+        })
+      ).result.current
+    ).toBe(base)
+  })
+
+  it('returns the base unchanged for an SSH workspace in the web client', () => {
+    Reflect.set(window, '__ORCA_WEB_CLIENT__', true)
+    const base = controller()
+    expect(renderMenu(base)).toBe(base)
     expect(mocks.openLocalTerminal).not.toHaveBeenCalled()
   })
 
@@ -164,7 +179,7 @@ describe('useTabBarLocalTerminalMenu', () => {
     )
   ])('shows the IPC error detail when opening fails: %s', async (error) => {
     mocks.openLocalTerminal.mockRejectedValueOnce(error)
-    RenderMenu(controller()).openLocalTerminal?.()
+    renderMenu(controller()).openLocalTerminal?.()
     await vi.waitFor(() => {
       expect(mocks.toastError).toHaveBeenCalledExactlyOnceWith('Could not open a local terminal', {
         description: 'Checkout is unavailable'

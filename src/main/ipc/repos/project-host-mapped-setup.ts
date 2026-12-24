@@ -1,15 +1,15 @@
 import { realpathSync } from 'node:fs'
 import { homedir } from 'node:os'
 import type { Store } from '../../persistence/loading-store/store'
-import type { Repo } from '../../../shared/repo-types'
+import type { Repo } from '../../../shared/repository/repo-types'
 import type {
   ProjectHostMappedFolder,
   ProjectHostMappedSetupOutcome,
   ProjectHostSetupResult
-} from '../../../shared/project-types'
-import { parseExecutionHostId } from '../../../shared/execution-host'
+} from '../../../shared/project/project-types'
+import { parseExecutionHostId } from '../../../shared/execution-host/execution-host'
 import { mapPathBetweenHostPrefixes } from '../../../shared/project-host-path-mapping'
-import { isFolderRepo } from '../../../shared/repo-kind'
+import { isFolderRepo } from '../../../shared/repository/repo-kind'
 import {
   normalizeWorkspaceStartPath,
   resolveWorkspaceStartCwd
@@ -21,6 +21,7 @@ import {
   setupExistingFolderOnHost
 } from './project-host-existing-folder-setup'
 import { resolveRemoteHomePath } from './remote-home-path'
+import type { RepositoryMetadataOwner } from '../../workspaces/catalog/imported-folder-project-link'
 
 type MappedSetupArgs = { projectId: string; hostId: string; sshTargetId?: string }
 
@@ -88,7 +89,8 @@ async function findMappedSource(
 /** Sets a project up on an SSH host at the path its other checkout implies, e.g. ~/co/app. */
 export async function setupProjectAtMappedPath(
   store: Store,
-  args: MappedSetupArgs
+  args: MappedSetupArgs,
+  metadata: RepositoryMetadataOwner
 ): Promise<MappedSetupResult> {
   const host = parseExecutionHostId(args.hostId)
   // Why a managed server too: upstream serves SSH devboxes through one, reached over that target.
@@ -122,18 +124,30 @@ export async function setupProjectAtMappedPath(
   if (isFolderRepo(source.repo)) {
     return {
       status: 'ready',
-      ...(await setupExistingFolderOnHost(store, { ...base, path: startFolder, kind: 'folder' }))
+      ...(await setupExistingFolderOnHost(
+        store,
+        { ...base, path: startFolder, kind: 'folder' },
+        metadata
+      ))
     }
   }
   let setup: Awaited<ReturnType<typeof setupExistingFolderOnHost>>
   try {
-    setup = await setupExistingFolderOnHost(store, { ...base, path: source.root, kind: 'git' })
+    setup = await setupExistingFolderOnHost(
+      store,
+      { ...base, path: source.root, kind: 'git' },
+      metadata
+    )
   } catch (error) {
     if (!(error instanceof Error) || !error.message.startsWith('Not a valid git repository')) {
       throw error
     }
     // Why: a plain copy of the checkout without .git still works as a folder project.
-    setup = await setupExistingFolderOnHost(store, { ...base, path: startFolder, kind: 'folder' })
+    setup = await setupExistingFolderOnHost(
+      store,
+      { ...base, path: startFolder, kind: 'folder' },
+      metadata
+    )
     return { status: 'ready', ...setup }
   }
   return { status: 'ready', ...mirrorWorkspaceSettings(store, setup, source.repo, startFolder) }

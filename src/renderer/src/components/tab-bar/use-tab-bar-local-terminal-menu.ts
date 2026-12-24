@@ -1,13 +1,16 @@
 import { useMemo } from 'react'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
-import { extractIpcErrorMessage } from '@/lib/ipc-error'
+import { extractIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { openLocalTerminalForRemoteWorkspace } from '@/lib/local-terminal-for-remote-workspace'
 import { workspaceRunsOnAnotherMachine } from '@/lib/remote-workspace-host'
-import { isWebClientLocation } from '@/lib/web-client-location'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useAppStore } from '../../store'
-import { buildLocalTerminalMenuOption, type TabCreateMenuOption } from './tab-create-menu-options'
-import type { TabBarCreateMenuController } from './use-tab-bar-create-menu-controller'
+import {
+  buildLocalTerminalMenuOption,
+  type TabCreateMenuOption
+} from './create-menu/tab-create-menu-options'
+import type { TabBarCreateMenuController } from './create-menu/tab-bar-create-menu-contract'
 
 export type TabBarCreateMenu = TabBarCreateMenuController & {
   /** Set only in workspaces whose terminals run on another machine (SSH or a devbox server). */
@@ -27,11 +30,16 @@ function insertAfterTerminalOptions(
 /** Adds "New Local Terminal" to the "+" menu of a workspace on another machine. */
 export function useTabBarLocalTerminalMenu(
   createMenu: TabBarCreateMenuController,
-  { worktreeId, terminalOnly }: { worktreeId: string; terminalOnly: boolean }
+  {
+    worktreeId,
+    terminalOnly,
+    teammateWorkspace = false
+  }: { worktreeId: string; terminalOnly: boolean; teammateWorkspace?: boolean }
 ): TabBarCreateMenu {
   const isRemoteWorkspace = useAppStore((s) => workspaceRunsOnAnotherMachine(s, worktreeId))
   // Why desktop only: a web client's floating terminal runs on the host it is paired with.
-  const available = isRemoteWorkspace && !isWebClientLocation()
+  // A teammate's shared workspace offers only what its owner's host starts.
+  const available = isRemoteWorkspace && !isWebClientLocation() && !teammateWorkspace
   const openLocalTerminal = useMemo(
     () =>
       available

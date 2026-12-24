@@ -1,10 +1,15 @@
-import type { Repo } from './repo-types'
-import { isFolderRepo } from './repo-kind'
+import type { Repo } from './repository/repo-types'
+import { isFolderRepo, isGitRepoKind } from './repository/repo-kind'
 import { FOLDER_WORKSPACE_INSTANCE_SEPARATOR } from './worktree/id'
 
 /** True when a new workspace is registered on the project checkout instead of `git worktree add`. */
 export function createsWorkspacesInPlace(repo: Pick<Repo, 'kind' | 'inPlaceWorkspaces'>): boolean {
   return isFolderRepo(repo) || repo.inPlaceWorkspaces === true
+}
+
+/** Git project whose new workspaces are git worktrees, so branch/base/setup fields apply. */
+export function createsGitWorktrees(repo: Pick<Repo, 'kind' | 'inPlaceWorkspaces'>): boolean {
+  return isGitRepoKind(repo) && !createsWorkspacesInPlace(repo)
 }
 
 /** New git projects create workspaces in place unless the caller already chose a mode. */

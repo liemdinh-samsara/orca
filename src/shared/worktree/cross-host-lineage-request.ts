@@ -1,4 +1,4 @@
-import type { ExecutionHostId } from '../execution-host'
+import type { ExecutionHostId } from '../execution-host/execution-host'
 
 /** One side of a desktop-held lineage edge, as the renderer sees that host's row. */
 export type CrossHostLineageEndpoint = {

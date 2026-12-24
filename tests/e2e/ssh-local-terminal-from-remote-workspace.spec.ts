@@ -2,9 +2,9 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import type { Page } from '@stablyai/playwright-test'
-import { expect, test } from './helpers/orca-app'
-import { quotePosixShell } from '../../src/shared/shell-argument-quoting'
+import { expect, type Page } from '@stablyai/playwright-test'
+import { test } from './desktop/electron-fixtures/orca-app'
+import { quotePosixShell } from '../../src/shared/shell/launch/shell-argument-quoting'
 import {
   launchManagedWorkspace,
   skipUnlessManagedDockerHost,

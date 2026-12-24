@@ -291,6 +291,8 @@ test.describe('fork proof', () => {
         state.openSettingsPage()
       }, repoId)
       const modeLabel = 'Create workspaces without git worktrees'
+      // v1.4.321 moved the toggle into the project's "Worktrees & files" subpage.
+      await orcaPage.getByText('Worktrees & files', { exact: true }).first().click()
       await expect(orcaPage.getByText(modeLabel).first()).toBeVisible()
       await orcaPage.getByText(modeLabel).first().scrollIntoViewIfNeeded()
       await capture(orcaPage, 'in-place-workspaces-settings', {
@@ -683,7 +685,7 @@ test.describe('fork proof', () => {
   }
 
   const usageChip = (page: Page, provider: 'claude' | 'codex'): Locator =>
-    page.locator(`.status-bar-usage-cluster [data-usage-chip="${provider}"]`)
+    page.locator(`[data-usage-chip="${provider}"]`).first()
 
   const chipText = async (page: Page, provider: 'claude' | 'codex'): Promise<string> =>
     (await usageChip(page, provider).innerText()).trim()

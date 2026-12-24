@@ -129,7 +129,8 @@
         "src/main/persistence/window-save-view-cached-normalize.ts",
         "src/renderer/src/store/workspace-layout/frames/workspace-layout-frame-store-view.ts",
         "src/shared/workspace-layout/client-views/workspace-layout-view-tab-closes.ts",
-        "src/shared/workspace-session/workspace-session-tab-schemas.ts"
+        "src/shared/workspace-session/workspace-session-tab-schemas.ts",
+        "config/oxlint-plugins/app-store-action-keys.mjs"
       ],
       "unit": [
         "src/renderer/src/components/tab-bar/TabBar.vertical-orientation.test.tsx",
@@ -145,7 +146,8 @@
         "src/shared/workspace-layout/persistence/workspace-layout-strip-orientation.test.ts",
         "src/main/persistence/window-save-view-cached-normalize.strip-orientation.test.ts",
         "src/shared/workspace-session/workspace-session-strip-orientation.test.ts",
-        "src/shared/workspace-session/workspace-session-tab-group-schema.test.ts"
+        "src/shared/workspace-session/workspace-session-tab-group-schema.test.ts",
+        "src/renderer/src/store/actions.test.ts"
       ],
       "unitSupport": [],
       "mobile": [],
@@ -263,7 +265,8 @@
         "src/renderer/src/components/sidebar/worktree-list/navigation/worktree-reveal-group-keys.test.ts",
         "src/shared/worktree/lineage/resolved-worktree-lineage.test.ts",
         "src/main/ipc/worktrees/metadata/cross-host-lineage.test.ts",
-        "src/renderer/src/store/slices/worktrees-lineage-cross-host.test.ts"
+        "src/renderer/src/store/slices/worktrees-lineage-cross-host.test.ts",
+        "src/main/backend/backend-catalog-ipc-registration.test.ts"
       ],
       "unitSupport": [],
       "mobile": [],
@@ -339,7 +342,8 @@
         "src/shared/project-host-path-mapping.ts",
         "src/shared/project/project-types.ts",
         "src/shared/remote-runtime/ssh/ssh-types.ts",
-        "src/shared/remote-runtime/ssh/ssh-relay-grace-period.ts"
+        "src/shared/remote-runtime/ssh/ssh-relay-grace-period.ts",
+        "config/oxlint-plugins/app-store-action-keys.mjs"
       ],
       "unit": [
         "src/main/ipc/repos-local-add-and-project-setup.test.ts",
@@ -354,7 +358,9 @@
         "src/renderer/src/components/ssh-host-form/ssh-target-draft.test.ts",
         "src/renderer/src/components/settings/ssh/targets/ssh-target-save-payload.test.ts",
         "src/renderer/src/store/projects/project-host-mapped-setup-actions.test.ts",
-        "src/shared/project-host-path-mapping.test.ts"
+        "src/shared/project-host-path-mapping.test.ts",
+        "src/renderer/src/store/actions.test.ts",
+        "src/main/backend/backend-catalog-ipc-registration.test.ts"
       ],
       "unitSupport": [],
       "mobile": [],

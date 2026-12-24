@@ -1,16 +1,44 @@
 // @vitest-environment happy-dom
+import type * as RuntimeRpcCallModule from '../../../runtime/rpc/calls/runtime-rpc-call'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { CreateTerminalTabCommand } from '../../../../../shared/rpc-contract/workspace-layout/workspace-layout-terminal-tab-params'
 import { layoutApplyTestTransport } from '@/runtime/workspace-layout/testing/layout-apply-test-transport.test-fixture'
 import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
 import { makeOpenFile } from '@/store/slices/editor/types/open-file.test-fixture'
 import { drawTabsFromMain, type TabsDrawnFromMain } from './tabs-drawn-from-main.test-fixture'
 import { canReopenClosedTab } from './recently-closed-tabs'
 
-vi.mock('../../../runtime/rpc/calls/runtime-rpc-call', async (importOriginal) =>
-  (
+// Why: a terminal tab is created main-first through terminal.create, so main must answer it too.
+vi.mock('../../../runtime/rpc/calls/runtime-rpc-call', async (importOriginal) => {
+  const { runtimeRpcClientWithLayoutApply } =
     await import('@/runtime/workspace-layout/testing/layout-apply-test-transport.test-fixture')
-  ).runtimeRpcClientWithLayoutApply(await importOriginal())
-)
+  const actual = await importOriginal<typeof RuntimeRpcCallModule>()
+  const base = runtimeRpcClientWithLayoutApply(actual)
+  async function callRuntimeRpc<TResult>(
+    target: Parameters<typeof actual.callRuntimeRpc>[0],
+    method: string,
+    params?: unknown,
+    options?: Parameters<typeof actual.callRuntimeRpc>[3]
+  ): Promise<TResult> {
+    if (
+      target.kind === 'local' &&
+      method === 'terminal.create' &&
+      typeof params === 'object' &&
+      params !== null &&
+      'windowTabCreate' in params
+    ) {
+      const parsed = CreateTerminalTabCommand.parse(params.windowTabCreate)
+      const reply = await layoutApplyTestTransport.call({ command: parsed })
+      const response = reply.ok
+        ? { terminal: { ptyId: 'pty-created' }, frameSeq: reply.frameSeq }
+        : { refused: reply.code, frameSeq: reply.frameSeq }
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: terminal.create callers expect WindowTabCreateReply.
+      return response as TResult
+    }
+    return base.callRuntimeRpc<TResult>(target, method, params, options)
+  }
+  return { ...base, callRuntimeRpc }
+})
 vi.mock('@/runtime/workspace-layout/frames/runtime-layout-client', async (importOriginal) =>
   (
     await import('@/runtime/workspace-layout/testing/layout-apply-test-transport.test-fixture')
@@ -127,6 +155,8 @@ describe('canReopenClosedTab', () => {
       runtimeOwnerEnvironmentId: 'env-1'
     })
     useAppStore.setState({
+      // Why: the app names the active workspace's host; beforeEach's 'local' would claim it locally.
+      activeWorkspaceExecutionHostId: 'runtime:env-1',
       repos: [
         {
           id: 'repo-1',

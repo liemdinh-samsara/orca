@@ -695,6 +695,25 @@
         "surface": "mobile",
         "steps": "iOS Simulator paired with an isolated headless host (memory orca-mobile-simulator-proof-recipe: dist Orca.app run with --serve --mobile-pairing, short profile dir, --password-store=basic --use-mock-keychain, ORCA_BACKGROUND_LAUNCH=1; Release simulator build with ARCHS=arm64; tap/type through `orca emulator attach <udid> --worktree path:<repo>`). In a throwaway workspace with a skill ~/.claude/skills/liem-test-skill/SKILL.md in the throwaway HOME, open a Claude chat on the phone and type 'fix this then /liem': the menu lists /liem-test-skill; tapping it leaves 'fix this then /liem-test-skill '. Typing 'open src/main' or 'run /usr/bin' opens no menu. Screenshot with `xcrun simctl io <udid> screenshot`, then delete the workspace and stop the host."
       }
+    },
+    {
+      "id": "mobile-expo-dev-launcher-xcode27-0",
+      "title": "iOS app builds with Xcode 27.0 (expo-dev-launcher iOS 27.1 API gate)",
+      "commits": [],
+      "paths": [
+        "mobile/patches/expo-dev-launcher@58.1.1.patch",
+        "mobile/pnpm-workspace.yaml",
+        "mobile/pnpm-lock.yaml"
+      ],
+      "unit": ["config/scripts/mobile-expo-dev-launcher-xcode27-patch.test.mjs"],
+      "unitSupport": [],
+      "mobile": [],
+      "e2e": [],
+      "checks": [],
+      "appProof": {
+        "surface": "mobile",
+        "steps": "Build the iOS app for a device with Xcode 27.0 (expo prebuild, pod install, xcodebuild Release generic/platform=iOS). BEFORE: BUILD FAILED with `cannot find 'axisBehavior' in scope` in expo-dev-launcher DevLauncherToolbar.swift. AFTER: BUILD SUCCEEDED and the app launches on an iOS 27 iPhone. Retire this entry once the Mac runs Xcode 27.1+ or Expo ships a dev-launcher that gates on the SDK."
+      }
     }
   ]
 }

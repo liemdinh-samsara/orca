@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Repo } from '../../../shared/repo-types'
-import type { WorktreeSetupLaunch } from '../../../shared/worktree/launch-types'
-import type { WorktreeActivationStore } from '@/lib/worktree-activation-store-contract'
+import type { Repo } from '../../../../../../shared/repository/repo-types'
+import type { WorktreeSetupLaunch } from '../../../../../../shared/worktree/creation/launch-types'
+import type { WorktreeActivationStore } from '@/lib/workspace/activation/worktree-activation-store-contract'
 
 const { appState } = vi.hoisted(() => {
   const appState: { settings: { setupScriptLaunchMode?: string } | null; repos: Repo[] } = {

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { EMPTY_FORM, getEditingTargetForSshTarget, isSshTargetFormDirty } from './ssh-target-draft'
+import {
+  EMPTY_FORM,
+  getEditingTargetForSshTarget,
+  isSshTargetFormDirty
+} from '../../../ssh-host-form/ssh-target-draft'
 import { buildSshTargetSavePayload } from './ssh-target-save-payload'
 
 describe('buildSshTargetSavePayload', () => {
@@ -42,6 +46,7 @@ describe('buildSshTargetSavePayload', () => {
       if (result.ok) {
         throw new Error('expected an invalid project prefix')
       }
+      expect(result.field).toBe('projectPathPrefix')
       expect(result.error).toContain('Project path prefix')
     }
   )

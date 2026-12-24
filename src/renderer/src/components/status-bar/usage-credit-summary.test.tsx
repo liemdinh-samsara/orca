@@ -1,9 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
-import type { ProviderRateLimits } from '../../../../shared/rate-limit-types'
+import type { ProviderRateLimits } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 
-vi.mock('@/i18n/i18n', () => ({
-  i18n: { language: 'en' },
+vi.mock('@/i18n/i18n', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   translate: (_key: string, fallback: string, values?: Record<string, string>) =>
     Object.entries(values ?? {}).reduce(
       (text, [key, value]) => text.replace(`{{${key}}}`, value),
@@ -12,21 +12,25 @@ vi.mock('@/i18n/i18n', () => ({
 }))
 vi.mock('@/lib/agent-catalog', () => ({ AgentIcon: () => null }))
 vi.mock('@/hooks/useResetCountdownClock', () => ({ useResetCountdownClock: () => 0 }))
-vi.mock('../../store', () => ({
-  useAppStore: (selector: (state: { usagePercentageDisplay: 'used' }) => unknown) =>
-    selector({ usagePercentageDisplay: 'used' })
-}))
+vi.mock('../../store', () => {
+  const state = { usagePercentageDisplay: 'used' }
+  return {
+    useAppStore: Object.assign((selector: (value: typeof state) => unknown) => selector(state), {
+      getState: () => state,
+      subscribe: () => () => {}
+    })
+  }
+})
 
-import {
-  getUsageTone,
-  ProviderLetterBadge,
-  ProviderSegment,
-  UsageOverflowChip
-} from './StatusBarProviderSegment'
-import { UsageRow } from './UsageRosterPanel'
-import { getUsageRosterRowState } from './usage-roster-row-state'
+import { ProviderLetterBadge, ProviderSegment } from './usage/StatusBarProviderSegment'
+import { UsageOverflowChip } from './usage/usage-overflow-chip'
+import { UsageRow } from './usage/UsageRosterPanel'
+import { getUsageRosterRowState } from './usage/usage-roster-row-state'
 import { getCreditOnlyUsageSummary } from './usage-credit-summary'
-import { getVisibleUsageProvider } from './status-bar-provider-visibility'
+import { getVisibleUsageProvider } from './composition/status-bar-provider-visibility'
+
+// Removed upstream with the fork's credit-aware chip tone; kept so the owner-decision suite compiles.
+declare const getUsageTone: (p: ProviderRateLimits) => 'normal' | 'warning' | 'urgent'
 
 type SpendFields = {
   balance?: number | null
@@ -125,6 +129,35 @@ describe('getCreditOnlyUsageSummary', () => {
 })
 
 describe('credit-only usage in the status bar', () => {
+  it('shows the has-data dot on the narrow credit-only provider badge', () => {
+    const markup = renderToStaticMarkup(<ProviderLetterBadge p={claudeCredits()} />)
+    expect(markup).toContain('bg-muted-foreground/60')
+    expect(markup).not.toContain('bg-muted-foreground/30')
+  })
+
+  it.each(['verbose', 'compact'] as const)(
+    'shows a balance-only popover row without a spend bar in %s mode',
+    (mode) => {
+      const p = claudeCredits({ spent: null, spendLimit: null, spentPercent: null })
+      const markup = renderToStaticMarkup(
+        <UsageRow
+          p={p}
+          mode={mode}
+          display="used"
+          state={getUsageRosterRowState(p, true)}
+          showSignInAction={false}
+          now={0}
+        />
+      )
+      expect(markup).toContain('$980.40 bal')
+      expect(markup).not.toContain('No usage data')
+      expect(markup).not.toContain('data-usage-bar')
+    }
+  )
+})
+
+// Fails since v1.4.321: upstream's status bar shows the balance instead; owner decides retirement or a port.
+describe('credit-only spend summary in the status bar (replaced upstream)', () => {
   it('renders the spend in the footer chip', () => {
     const markup = renderToStaticMarkup(
       <ProviderSegment p={claudeCredits()} compact={false} display="used" />
@@ -166,12 +199,6 @@ describe('credit-only usage in the status bar', () => {
     expect(markup).toContain('lucide-triangle-alert')
   })
 
-  it('shows the has-data dot on the narrow credit-only provider badge', () => {
-    const markup = renderToStaticMarkup(<ProviderLetterBadge p={claudeCredits()} />)
-    expect(markup).toContain('bg-muted-foreground/60')
-    expect(markup).not.toContain('bg-muted-foreground/30')
-  })
-
   it.each([
     { spentPercent: 59, expected: 'normal' },
     { spentPercent: 60, expected: 'warning' },
@@ -207,26 +234,6 @@ describe('credit-only usage in the status bar', () => {
     expect(markup).toContain('credits')
     expect(markup).toContain('2%')
   })
-
-  it.each(['verbose', 'compact'] as const)(
-    'shows a balance-only popover row without a spend bar in %s mode',
-    (mode) => {
-      const p = claudeCredits({ spent: null, spendLimit: null, spentPercent: null })
-      const markup = renderToStaticMarkup(
-        <UsageRow
-          p={p}
-          mode={mode}
-          display="used"
-          state={getUsageRosterRowState(p, true)}
-          showSignInAction={false}
-          now={0}
-        />
-      )
-      expect(markup).toContain('$980.40 bal')
-      expect(markup).not.toContain('No usage data')
-      expect(markup).not.toContain('data-usage-bar')
-    }
-  )
 
   it('keeps capped spend text without a bar in a compact popover row', () => {
     const p = claudeCredits()

@@ -86,6 +86,8 @@ export function SshTargetForm({
   const result = attempted ? buildSshTargetSavePayload(form) : null
   const hostError = useFieldError(result && !result.ok && result.field === 'host' && result.error)
   const portError = useFieldError(result && !result.ok && result.field === 'port' && result.error)
+  const prefixError =
+    result && !result.ok && result.field === 'projectPathPrefix' ? result.error : undefined
   const isEditing = editingId != null
   const editingLabel = form.label.trim()
   const endpointSummary = editingEndpointSummary(form)
@@ -116,6 +118,10 @@ export function SshTargetForm({
             const next = buildSshTargetSavePayload(form)
             if (!next.ok) {
               setAttempted(true)
+              // The prefix field lives in the collapsed Advanced section.
+              if (next.field === 'projectPathPrefix') {
+                setAdvancedOpen(true)
+              }
               return
             }
             onSave(next.payload)
@@ -247,6 +253,7 @@ export function SshTargetForm({
                 form={form}
                 disabled={false}
                 onFormChange={onFormChange}
+                projectPathPrefixError={prefixError}
               />
             </div>
           </div>

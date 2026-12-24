@@ -3,15 +3,21 @@
 import React, { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Repo } from '../../../../shared/repo-types'
+import type { Repo } from '../../../../shared/repository/repo-types'
 import { RepositoryWorkspaceModeSection } from './RepositoryWorkspaceModeSection'
 
 const { searchState } = vi.hoisted(() => ({ searchState: { query: '' } }))
 
-vi.mock('../../store', () => ({
-  useAppStore: (selector: (state: { settingsSearchQuery: string }) => unknown) =>
-    selector({ settingsSearchQuery: searchState.query })
-}))
+vi.mock('../../store', () => {
+  const read = () => ({ settingsSearchQuery: searchState.query })
+  // Settings search reads the store through useAppStoreKey, which needs getState and subscribe.
+  return {
+    useAppStore: Object.assign(
+      (selector: (state: { settingsSearchQuery: string }) => unknown) => selector(read()),
+      { getState: read, subscribe: () => () => {} }
+    )
+  }
+})
 
 const BASE_REPO: Repo = {
   id: 'repo-1',

@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { Repo } from '../../shared/repo-types'
-import { ensureStructuredAgentSessionHost } from './agent-session/structured-agent-session-runtime'
+import type { Repo } from '../../shared/repository/repo-types'
+import { ensureStructuredAgentSessionHost } from './agent-session/installation/structured-agent-session-runtime'
 import { OrcaRuntimeService } from './orca-runtime'
 
 vi.mock('electron', () => ({
@@ -12,10 +12,13 @@ vi.mock('electron', () => ({
   ipcMain: { on: vi.fn(), removeListener: vi.fn() },
   app: { getPath: vi.fn(() => '/tmp') }
 }))
-vi.mock('./agent-session/structured-agent-session-runtime', async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  ensureStructuredAgentSessionHost: vi.fn(async () => undefined)
-}))
+vi.mock(
+  './agent-session/installation/structured-agent-session-runtime',
+  async (importOriginal) => ({
+    ...(await importOriginal<Record<string, unknown>>()),
+    ensureStructuredAgentSessionHost: vi.fn(async () => undefined)
+  })
+)
 
 const directories: string[] = []
 afterEach(() => {
@@ -29,8 +32,8 @@ async function resolveStructuredChatCwd(
   workspacePath: string,
   repo: Repo | null
 ): Promise<string | undefined> {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: host installation reads only getRepo from the store on this path.
-  const runtime = new OrcaRuntimeService({ getRepo: () => repo } as never)
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: building host deps reads only getRepo and getSettings from the store.
+  const runtime = new OrcaRuntimeService({ getRepo: () => repo, getSettings: () => ({}) } as never)
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: exposes the protected workspace resolver with its actual return shape.
   const internals = runtime as unknown as {
     resolveRuntimeFileTarget: (selector: string) => Promise<unknown>
@@ -40,7 +43,9 @@ async function resolveStructuredChatCwd(
     executionHostId: 'local'
   })
   await runtime.ensureStructuredAgentSessionHost()
-  const deps = vi.mocked(ensureStructuredAgentSessionHost).mock.calls.at(-1)?.[0]
+  const depsArg = vi.mocked(ensureStructuredAgentSessionHost).mock.calls.at(-1)?.[0]
+  // The runtime may pass its deps lazily, as a factory.
+  const deps = typeof depsArg === 'function' ? depsArg() : depsArg
   return deps?.resolveWorkspacePath('wt-1')
 }
 

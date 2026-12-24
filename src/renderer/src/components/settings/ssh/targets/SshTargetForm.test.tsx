@@ -119,4 +119,24 @@ describe('SshTargetForm project path prefix', () => {
     expect(onOpenChange).not.toHaveBeenCalled()
     act(() => root.unmount())
   })
+
+  it('blocks save on an invalid project prefix and shows the error under the reopened field', async () => {
+    const onSave = vi.fn()
+    const root = await renderForm({
+      form: { ...EMPTY_FORM, host: 'devbox', projectPathPrefix: 'code' },
+      onSave
+    })
+    await act(async () => button('Advanced').click())
+    expect(button('Advanced').getAttribute('data-state')).toBe('closed')
+
+    await act(async () => button('Add host').click())
+
+    expect(onSave).not.toHaveBeenCalled()
+    expect(button('Advanced').getAttribute('data-state')).toBe('open')
+    const input = document.querySelector<HTMLInputElement>('#ssh-project-path-prefix')
+    expect(input?.getAttribute('aria-invalid')).toBe('true')
+    const hint = document.getElementById(input?.getAttribute('aria-describedby') ?? '')
+    expect(hint?.textContent).toBe('Project path prefix must start with / or ~')
+    act(() => root.unmount())
+  })
 })

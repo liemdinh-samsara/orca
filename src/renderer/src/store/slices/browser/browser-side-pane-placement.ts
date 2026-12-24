@@ -1,4 +1,4 @@
-import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/constants'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
 import { resolveBrowserSidePaneTarget } from '@/lib/browser-side-pane-target'
 import type { BrowserSliceGet } from './browser-slice-contract'
 

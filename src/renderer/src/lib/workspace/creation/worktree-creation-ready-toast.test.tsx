@@ -38,10 +38,7 @@ const { toasts, store } = await vi.hoisted(async () => {
 vi.mock('sonner', () => ({
   toast: {
     dismiss: vi.fn(),
-    success: (
-      title: string,
-      options: { action: { label: ReactNode }; onDismiss: () => void }
-    ) => {
+    success: (title: string, options: { action: { label: ReactNode }; onDismiss: () => void }) => {
       toasts.push({ title, label: options.action.label, onDismiss: options.onDismiss })
       return toasts.length
     }
@@ -64,7 +61,17 @@ const worktree = {
   path: '/workspace/feature',
   hostId: 'local' as const
 }
-const request: WorktreeCreationRequest = { repoId: 'repo-1' }
+const request: WorktreeCreationRequest = {
+  repoId: 'repo-1',
+  name: 'feature',
+  setupDecision: 'inherit',
+  agent: null,
+  pendingFirstAgentMessageRename: false,
+  note: '',
+  startupPlan: null,
+  quickPrompt: '',
+  quickTelemetry: null
+}
 
 function showReadyToast(repo: Pick<Repo, 'id' | 'kind' | 'inPlaceWorkspaces'>): ReadyToast {
   store.setState({

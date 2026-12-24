@@ -1,7 +1,7 @@
 import { translate } from '@/i18n/i18n'
-import type { ProviderRateLimits } from '../../../../shared/rate-limit-types'
-import { formatCreditCount } from '../../../../shared/credit-count-format'
-import { formatCurrencyAmount } from '../../../../shared/currency-format'
+import type { ProviderRateLimits } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import { formatCreditCount } from '../../../../shared/agent-usage/display/credit-count-format'
+import { formatCurrencyAmount } from '../../../../shared/agent-usage/display/currency-format'
 
 export type UsageCreditSummary = {
   text: string

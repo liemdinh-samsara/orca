@@ -11,7 +11,7 @@ vi.mock(import('@/lib/workspace/ownership/window-ownership-client'), async (impo
 }))
 vi.mock(import('@/lib/workspace/activation/worktree-activation'), async (importOriginal) => ({
   ...(await importOriginal()),
-  activateAndRevealWorkspace: () => true
+  activateAndRevealWorkspace: () => ({ primaryTabId: null })
 }))
 
 const workspacePort: WorkspacePort = {

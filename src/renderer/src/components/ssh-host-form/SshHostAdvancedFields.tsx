@@ -24,7 +24,8 @@ export function SshHostAdvancedFields({
   targetId = null,
   onOpenRoutingSettings,
   offerProxyConnectionReuse = false,
-  offerReconnectOnLaunch = false
+  offerReconnectOnLaunch = false,
+  projectPathPrefixError
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -39,6 +40,7 @@ export function SshHostAdvancedFields({
   offerProxyConnectionReuse?: boolean
   /** Only for hosts this desktop restores at launch; a paired server keeps its own hosts. */
   offerReconnectOnLaunch?: boolean
+  projectPathPrefixError?: string
 }): React.JSX.Element {
   const t = useTranslate()
   // Only hosts dialed by this desktop use this desktop's SSH workspace routing setting.
@@ -300,6 +302,7 @@ export function SshHostAdvancedFields({
           <SshProjectPathPrefixField
             value={form.projectPathPrefix}
             disabled={disabled}
+            error={projectPathPrefixError}
             onChange={(projectPathPrefix) => onFormChange((f) => ({ ...f, projectPathPrefix }))}
           />
         </div>

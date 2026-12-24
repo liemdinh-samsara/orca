@@ -95,7 +95,7 @@ type CheckHandler = (
   webContents: FakeTab | null,
   permission: string,
   requestingOrigin: string,
-  details?: Partial<Electron.PermissionCheckHandlerHandlerDetails>
+  details?: Partial<Electron.PermissionCheckHandlerHandlerDetails> & { externalURL?: string }
 ) => boolean
 
 type PartitionPolicyInstaller = (

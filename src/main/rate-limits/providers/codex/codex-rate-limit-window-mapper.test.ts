@@ -1,20 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { CODEX_MONTHLY_WINDOW_MINUTES } from './codex-rate-limit-window-classification'
 import {
-  CODEX_MONTHLY_WINDOW_MINUTES,
+  mapCodexIndividualLimitWindow,
+  mapCodexRateLimitWindow,
   type CodexIndividualLimitSnapshot
-} from './codex-rate-limit-window-classification'
-import { mapCodexIndividualLimit, mapCodexRateLimitWindow } from './codex-rate-limit-window-mapper'
+} from './codex-rate-limit-window-mapper'
 
-describe('mapCodexIndividualLimit', () => {
+describe('mapCodexIndividualLimitWindow', () => {
   it.each([null, undefined, {}])('returns null for absent or empty input %s', (raw) => {
-    expect(mapCodexIndividualLimit(raw)).toBeNull()
+    expect(mapCodexIndividualLimitWindow(raw)).toBeNull()
   })
 
   it.each([
     { limit: 75000, used: 1500.5 },
     { limit: '75000', used: '1500.5' }
   ])('accepts numeric amounts $limit and $used before remainingPercent', (amounts) => {
-    const result = mapCodexIndividualLimit({ ...amounts, remainingPercent: 90 })
+    const result = mapCodexIndividualLimitWindow({ ...amounts, remainingPercent: 90 })
     expect(result?.usedPercent).toBeCloseTo((1500.5 / 75000) * 100)
     expect(result?.windowMinutes).toBe(CODEX_MONTHLY_WINDOW_MINUTES)
     expect(result?.windowMinutes).toBe(43_200)
@@ -28,7 +29,7 @@ describe('mapCodexIndividualLimit', () => {
           field === 'remainingPercent'
             ? { remainingPercent: value }
             : { limit: 75000, used: 1500, [field]: value }
-        expect(mapCodexIndividualLimit(raw)).toBeNull()
+        expect(mapCodexIndividualLimitWindow(raw)).toBeNull()
       }
     )
   })
@@ -40,7 +41,7 @@ describe('mapCodexIndividualLimit', () => {
     { limit: 75000, remainingPercent: 98 },
     { remainingPercent: '98' }
   ])('falls back to remainingPercent for %j', (raw) => {
-    expect(mapCodexIndividualLimit(raw)?.usedPercent).toBe(2)
+    expect(mapCodexIndividualLimitWindow(raw)?.usedPercent).toBe(2)
   })
 
   it.each([
@@ -48,7 +49,7 @@ describe('mapCodexIndividualLimit', () => {
     { limit: 0, used: 1500 },
     { limit: 75000, used: null }
   ])('omits the monthly window when neither source is usable: %j', (raw) => {
-    expect(mapCodexIndividualLimit(raw)).toBeNull()
+    expect(mapCodexIndividualLimitWindow(raw)).toBeNull()
   })
 
   it.each([
@@ -57,7 +58,7 @@ describe('mapCodexIndividualLimit', () => {
     { raw: { remainingPercent: 120 }, expected: 0 },
     { raw: { remainingPercent: -5 }, expected: 100 }
   ])('clamps monthly consumption for $raw to $expected', ({ raw, expected }) => {
-    expect(mapCodexIndividualLimit(raw)?.usedPercent).toBe(expected)
+    expect(mapCodexIndividualLimitWindow(raw)?.usedPercent).toBe(expected)
   })
 })
 
@@ -76,7 +77,8 @@ describe('mapCodexRateLimitWindow', () => {
 describe.each([
   {
     name: 'monthly',
-    map: (resetsAt: unknown) => mapCodexIndividualLimit({ limit: 75000, used: 1500, resetsAt })
+    map: (resetsAt: unknown) =>
+      mapCodexIndividualLimitWindow({ limit: 75000, used: 1500, resetsAt })
   },
   {
     name: 'session',

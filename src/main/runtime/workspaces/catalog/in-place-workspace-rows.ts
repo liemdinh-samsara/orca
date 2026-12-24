@@ -1,3 +1,4 @@
+import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
 import { appendInPlaceGitWorkspaces } from '../../../ipc/worktrees/listing/in-place-workspace-catalog'
@@ -8,7 +9,7 @@ export function withInPlaceWorkspaceRows(
   repo: Repo,
   gitRows: RepoWorktreeRow[],
   metaById: Readonly<Record<string, WorktreeMeta>>,
-  expectedHostId: string
+  expectedHostId: ExecutionHostId
 ): RepoWorktreeRow[] {
   const inPlace = appendInPlaceGitWorkspaces(repo, gitRows, metaById)
     .slice(gitRows.length)

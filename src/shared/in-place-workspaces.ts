@@ -1,6 +1,11 @@
 import type { Repo } from './repository/repo-types'
 import { isFolderRepo, isGitRepoKind } from './repository/repo-kind'
 import { FOLDER_WORKSPACE_INSTANCE_SEPARATOR } from './worktree/id'
+import type { ExternalWorktreeImportBase } from './worktree/visibility/external-worktree-inbox'
+
+/** Upstream's imported-worktree update base plus the fork's workspace mode, kept out of the full repo-update file. */
+export type RepoUpdateImportAndWorkspaceMode = ExternalWorktreeImportBase &
+  Partial<Pick<Repo, 'inPlaceWorkspaces' | 'workspaceStartPath'>>
 
 /** True when a new workspace is registered on the project checkout instead of `git worktree add`. */
 export function createsWorkspacesInPlace(repo: Pick<Repo, 'kind' | 'inPlaceWorkspaces'>): boolean {

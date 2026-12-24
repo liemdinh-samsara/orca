@@ -353,7 +353,7 @@
         "src/renderer/src/components/settings/ssh/targets/SshTargetForm.test.tsx",
         "src/renderer/src/components/ssh-host-form/ssh-target-draft.test.ts",
         "src/renderer/src/components/settings/ssh/targets/ssh-target-save-payload.test.ts",
-        "src/renderer/src/store/slices/repos-project-mapped-setup.test.ts",
+        "src/renderer/src/store/projects/project-host-mapped-setup-actions.test.ts",
         "src/shared/project-host-path-mapping.test.ts"
       ],
       "unitSupport": [],
@@ -635,7 +635,7 @@
       ],
       "unit": [
         "src/renderer/src/hooks/ipc-events/browser/browser-state-open-link-devbox.test.ts",
-        "src/renderer/src/lib/browser-page-tab-opening.test.ts"
+        "src/renderer/src/lib/browser/palette/browser-page-tab-opening.test.ts"
       ],
       "unitSupport": [],
       "mobile": [],

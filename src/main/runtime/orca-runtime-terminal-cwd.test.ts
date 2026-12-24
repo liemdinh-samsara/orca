@@ -151,8 +151,6 @@ describe('launched agent terminals start in the project start folder', () => {
       }
     )
 
-    expect(spawn).toHaveBeenCalledWith(
-      expect.objectContaining({ cwd: startPath, worktreeId })
-    )
+    expect(spawn).toHaveBeenCalledWith(expect.objectContaining({ cwd: startPath, worktreeId }))
   })
 })

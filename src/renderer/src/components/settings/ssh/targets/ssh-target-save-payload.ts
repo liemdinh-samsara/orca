@@ -17,7 +17,7 @@ export type SshTargetSavePayload = {
 
 type SshTargetSavePayloadResult =
   | { ok: true; payload: SshTargetSavePayload }
-  | { ok: false; field: 'host' | 'port'; error: string }
+  | { ok: false; field: 'host' | 'port' | 'projectPathPrefix'; error: string }
 
 export function buildSshTargetSavePayload(form: EditingTarget): SshTargetSavePayloadResult {
   const { host, configHost, username, port } = getSshTargetDraftConnectionFields(form)
@@ -47,6 +47,7 @@ export function buildSshTargetSavePayload(form: EditingTarget): SshTargetSavePay
   if (projectPathPrefix && !/^(\/|~(\/|$))/.test(projectPathPrefix)) {
     return {
       ok: false,
+      field: 'projectPathPrefix',
       error: translate(
         'auto.components.settings.SshPane.projectPathPrefixInvalid',
         'Project path prefix must start with / or ~'

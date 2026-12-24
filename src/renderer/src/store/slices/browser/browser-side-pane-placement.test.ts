@@ -1,30 +1,31 @@
+import type * as RuntimeRpcCallModule from '@/runtime/rpc/calls/runtime-rpc-call'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type * as AgentStatusModule from '@/lib/agent-status'
-import type { TabGroup } from '../../../../../shared/tab-types'
-import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/constants'
-import {
-  createTestStore,
-  makeTabGroup,
-  makeUnifiedTab,
-  makeWorktree,
-  seedStore
-} from '../store-test-helpers'
-import { createStoreCascadesMockApi } from '../store-cascades-test-harness'
+import type { TabGroup } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
+import { createTestStore, seedStore } from '@/store/testing/app-store-test-fixture'
+import { makeTabGroup, makeUnifiedTab } from '../tabs/tab-group.test-fixture'
+import { makeWorktree } from '../worktrees/worktree.test-fixture'
+import { makeTab } from '../../terminals/testing/terminal-tab.test-fixture'
+import { drawTabsFromMain } from '../tabs/tabs-drawn-from-main.test-fixture'
 import { placeInBrowserSidePane } from './browser-side-pane-placement'
 
 vi.mock('sonner', () => ({
   toast: { info: vi.fn(), success: vi.fn(), error: vi.fn(), warning: vi.fn() }
 }))
-vi.mock('@/components/terminal-pane/pty-dispatcher', () => ({
-  restorePtyDataHandlersAfterFailedShutdown: vi.fn(),
-  unregisterPtyDataHandlers: vi.fn(() => [])
-}))
-vi.mock('@/lib/agent-status', async (importOriginal) => {
-  const actual = await importOriginal<typeof AgentStatusModule>()
-  return { ...actual, detectAgentStatusFromTitle: vi.fn().mockReturnValue(null) }
-})
-
-createStoreCascadesMockApi()
+// Browser tabs open through main's layout owner; these stand in for main and its frames.
+vi.mock('@/runtime/rpc/calls/runtime-rpc-call', async (importOriginal) =>
+  (
+    await import('@/runtime/workspace-layout/testing/layout-apply-test-transport.test-fixture')
+  ).runtimeRpcClientWithLayoutApply({
+    ...(await importOriginal<typeof RuntimeRpcCallModule>()),
+    callRuntimeRpc: vi.fn().mockResolvedValue({ ok: true })
+  })
+)
+vi.mock('@/runtime/workspace-layout/frames/runtime-layout-client', async (importOriginal) =>
+  (
+    await import('@/runtime/workspace-layout/testing/layout-apply-test-transport.test-fixture')
+  ).runtimeLayoutClientWithTestFrames(await importOriginal())
+)
 
 const WT = 'repo1::/path/wt-side-pane'
 const LEFT = 'left'
@@ -72,14 +73,19 @@ describe('browser side-pane placement', () => {
       unifiedTabsByWorktree: {
         [WT]: [makeUnifiedTab({ id: 'terminal', worktreeId: WT, groupId: LEFT })]
       },
+      // Main keeps a terminal tab only when its terminal record exists.
+      tabsByWorktree: { [WT]: [makeTab({ id: 'terminal', worktreeId: WT })] },
       layoutByWorktree: { [WT]: { type: 'leaf', groupId: LEFT } }
     })
   })
 
-  it('splits a right pane off a lone terminal and gives only the new pane vertical tabs', () => {
+  it('splits a right pane off a lone terminal and gives only the new pane vertical tabs', async () => {
+    const main = await drawTabsFromMain(store)
     const workspace = store.getState().createBrowserTab(WT, 'https://example.com', {
       placement: 'side-pane'
     })
+    await main.settle()
+    main.close()
     const state = store.getState()
     const browserTab = state.unifiedTabsByWorktree[WT]?.find(
       (tab) => tab.entityId === workspace.id && tab.contentType === 'browser'

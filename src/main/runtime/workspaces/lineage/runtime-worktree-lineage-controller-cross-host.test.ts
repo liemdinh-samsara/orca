@@ -31,7 +31,7 @@ function resolvedWorktree(
     parentWorktreeId: null,
     childWorktreeIds: [],
     lineage: null,
-    git: { path, head: 'abc123', branch: name, isBare: false },
+    git: { path, head: 'abc123', branch: name, isBare: false, isMainWorktree: false },
     ...overrides
   }
 }

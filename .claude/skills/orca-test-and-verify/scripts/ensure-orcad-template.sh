@@ -10,7 +10,7 @@ cd "$ORCA_REPO"
 scripts="$(cd "$(dirname "$0")" && pwd)"
 arch="$(uname -m)"; [ "$arch" = x86_64 ] && arch=x64
 slots=(linux-x64-glibc linux-arm64-glibc "darwin-$arch")
-# Same builder images as .github/workflows/ssh-hostile-hosts.yml and .github/workflows/node-server-tests.yml.
+# Same builder images as .github/workflows/node-server-tests.yml.
 image_for() {
   case "$1" in
     linux-x64-glibc) echo "linux/amd64 x64 quay.io/pypa/manylinux_2_28_x86_64@sha256:407f771c51a2c3e83ebe5a7970b4289ead3a6db21d9b9c089168775cad11d328" ;;
@@ -19,12 +19,12 @@ image_for() {
 }
 
 patch_sha="$(cat config/patches/node-pty@*.patch | shasum -a 256 | cut -c1-12)"
-pin="$(node --input-type=module -e "import('./src/shared/node-runtime-pin.ts').then((m) => console.log(m.NODE_RUNTIME_PIN.version))" 2>/dev/null)"
+pin="$(node --input-type=module -e "import('./src/shared/node-runtime/node-runtime-pin.ts').then((m) => console.log(m.NODE_RUNTIME_PIN.version))" 2>/dev/null)"
 cache="${ORCA_ORCAD_SLOT_CACHE:-$HOME/.cache/orca-local-build/orcad-prebuilds}/$patch_sha-node$pin"
 prebuilds="$ORCA_REPO/out/orcad-prebuilds"
 mkdir -p "$cache" "$prebuilds"
 
-has_slot() { node config/scripts/build-orcad-prebuilds.mjs --require-slots "$1" >/dev/null 2>&1; }
+has_slot() { node config/scripts/orcad-distribution/prebuilds/build-orcad-prebuilds.mjs --require-slots "$1" >/dev/null 2>&1; }
 in_cache() { [ -d "$cache/$1" ] && node -e "process.exit(require('$cache/manifest.json').slots?.['$1'] ? 0 : 1)" 2>/dev/null; }
 
 for slot in "${slots[@]}"; do
@@ -54,6 +54,6 @@ done
 
 targets="$(IFS=,; echo "${slots[*]}")"
 echo "[orcad] building the server template for $targets"
-node config/scripts/build-orcad-template.mjs --targets "$targets" > "${TMPDIR:-/tmp}/orcad-template.log" 2>&1 ||
+node config/scripts/orcad-distribution/template/build-orcad-template.mjs --targets "$targets" > "${TMPDIR:-/tmp}/orcad-template.log" 2>&1 ||
   { tail -20 "${TMPDIR:-/tmp}/orcad-template.log" >&2; exit 1; }
 tail -1 "${TMPDIR:-/tmp}/orcad-template.log"

@@ -18,7 +18,7 @@ pnpm build > "$log_dir/build.log" 2>&1 || { tail -30 "$log_dir/build.log" >&2; e
 "$(dirname "$0")/ensure-orcad-template.sh"
 
 # Reuses the repo's own local-version format: <base>-local.<timestamp>.<commit>.
-identity_json="$(node --input-type=module -e "import('./config/scripts/build-mac-local.mjs').then((m) => console.log(JSON.stringify(m.getLocalBuildIdentity())))")"
+identity_json="$(node --input-type=module -e "import('./config/scripts/desktop-distribution/macos/build-mac-local.mjs').then((m) => console.log(JSON.stringify(m.getLocalBuildIdentity())))")"
 commit="$(node -p "JSON.parse(process.argv[1]).commit" "$identity_json")"
 version="$(node -p "JSON.parse(process.argv[1]).version" "$identity_json")"
 echo "[package] electron-builder $version (log: $log_dir/pack.log)"
@@ -36,12 +36,12 @@ ORCA_BUILD_COMMIT="$commit" ORCA_LOCAL_BUILD_VERSION="$version" \
 app="$ORCA_REPO/dist/mac-$arch/Orca.app"
 "$(dirname "$0")/ensure-signing-identity.sh"
 node "$(dirname "$0")/add-orcad-template-to-app.mjs" "$app" "$template_aside" \
-  "${ORCA_LOCAL_SIGN_IDENTITY:-Orca Local Signing}" "$orcad_targets"
+  "${ORCA_LOCAL_SIGN_IDENTITY:-Orca Local Signing}" "$orcad_targets" "$version"
 codesign --force --deep --sign "${ORCA_LOCAL_SIGN_IDENTITY:-Orca Local Signing}" \
   --entitlements resources/build/entitlements.mac.plist "$app" 2>&1 | grep -v 'replacing existing signature' || true
 codesign --verify --deep "$app"
 # Why again after sealing: the outer signature must not have rewritten the template's binaries.
-node -e "require('./config/scripts/verify-packaged-orcad-template.cjs').verifyPackagedOrcadTemplate(process.argv[1], process.argv[2].split(','))" \
+node -e "require('./config/scripts/orcad-distribution/template/verify-packaged-orcad-template.cjs').verifyPackagedOrcadTemplate(process.argv[1], process.argv[2].split(','))" \
   "$app/Contents/Resources" "$orcad_targets"
 echo "[package] $app"
 echo "[package] version $(defaults read "$app/Contents/Info.plist" CFBundleShortVersionString)"

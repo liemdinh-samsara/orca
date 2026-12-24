@@ -27,7 +27,7 @@ Goal: the merged tree has all of upstream's changes **and** every fork feature s
 - **Generated or derived files** (`pnpm-lock.yaml`, `mobile/pnpm-lock.yaml`, localization catalogs, RPC params
   catalog, skill bundle manifests): take upstream's version (`git checkout --theirs <file>`), then regenerate with
   the repo's script (`pnpm install --lockfile-only`, `pnpm run sync:localization-catalog`,
-  `node config/scripts/generate-rpc-params-catalog.mjs`, …) so fork additions come back.
+  `pnpm run generate:rpc-params-catalog`, …) so fork additions come back.
 - **`AGENTS.md` / docs**: keep both texts; fork sections stay where they are.
 - **Delete/modify conflicts**: if upstream deleted a file the fork modified, find where the code went (`git log
   --diff-filter=D --follow -- <file>` on upstream) and port the change there.

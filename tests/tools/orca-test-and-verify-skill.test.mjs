@@ -136,15 +136,29 @@ describe('SKILL.md stays in sync with the repo', () => {
     ['capture-before-after.sh', 'tests/playwright.config.ts'],
     ['package-and-install.sh', 'config/electron-builder.config.cjs'],
     ['package-and-install.sh', 'resources/build/entitlements.mac.plist'],
-    ['package-and-install.sh', 'config/scripts/build-mac-local.mjs'],
-    ['package-and-install.sh', 'config/scripts/verify-packaged-orcad-template.cjs'],
-    ['ensure-orcad-template.sh', 'config/scripts/build-orcad-prebuilds.mjs'],
-    ['ensure-orcad-template.sh', 'config/scripts/build-orcad-template.mjs'],
-    ['ensure-orcad-template.sh', 'src/shared/node-runtime-pin.ts'],
-    ['ensure-orcad-template.sh', '.github/workflows/ssh-hostile-hosts.yml'],
+    ['package-and-install.sh', 'config/scripts/desktop-distribution/macos/build-mac-local.mjs'],
+    [
+      'package-and-install.sh',
+      'config/scripts/orcad-distribution/template/verify-packaged-orcad-template.cjs'
+    ],
+    [
+      'ensure-orcad-template.sh',
+      'config/scripts/orcad-distribution/prebuilds/build-orcad-prebuilds.mjs'
+    ],
+    [
+      'ensure-orcad-template.sh',
+      'config/scripts/orcad-distribution/template/build-orcad-template.mjs'
+    ],
+    ['ensure-orcad-template.sh', 'src/shared/node-runtime/node-runtime-pin.ts'],
     ['ensure-orcad-template.sh', '.github/workflows/node-server-tests.yml'],
-    ['add-orcad-template-to-app.mjs', 'config/scripts/packaged-orcad-template.cjs'],
-    ['add-orcad-template-to-app.mjs', 'config/scripts/verify-packaged-orcad-template.cjs']
+    [
+      'add-orcad-template-to-app.mjs',
+      'config/scripts/orcad-distribution/template/packaged-orcad-template.cjs'
+    ],
+    [
+      'add-orcad-template-to-app.mjs',
+      'config/scripts/orcad-distribution/template/verify-packaged-orcad-template.cjs'
+    ]
   ])('%s relies on %s, which exists in the repo', (script, repoFile) => {
     expect(readFileSync(join(scripts, script), 'utf8')).toContain(repoFile)
     expect(existsSync(join(root, repoFile))).toBe(true)
@@ -152,11 +166,14 @@ describe('SKILL.md stays in sync with the repo', () => {
 
   it('finds the template helpers add-orcad-template-to-app.mjs calls', () => {
     const require = createRequire(import.meta.url)
-    const packaged = require(join(root, 'config/scripts/packaged-orcad-template.cjs'))
-    const verify = require(join(root, 'config/scripts/verify-packaged-orcad-template.cjs'))
+    const templateScripts = join(root, 'config/scripts/orcad-distribution/template')
+    const packaged = require(join(templateScripts, 'packaged-orcad-template.cjs'))
+    const verify = require(join(templateScripts, 'verify-packaged-orcad-template.cjs'))
     expect(packaged.ORCAD_TEMPLATE_RESOURCE_DIR).toBe('orcad-template')
     expect(packaged.findOrcadTemplateMachOFiles).toBeTypeOf('function')
+    expect(packaged.orcadTemplateMacEntitlements).toBeTypeOf('function')
     expect(packaged.resealOrcadTemplateManifest).toBeTypeOf('function')
+    expect(packaged.stampPackagedOrcadTemplateVersion).toBeTypeOf('function')
     expect(verify.verifyPackagedOrcadTemplate).toBeTypeOf('function')
   })
 
@@ -164,11 +181,9 @@ describe('SKILL.md stays in sync with the repo', () => {
     const script = readFileSync(join(scripts, 'ensure-orcad-template.sh'), 'utf8')
     const images = script.match(/quay\.io\/pypa\/manylinux_2_28_\w+@sha256:[0-9a-f]{64}/g) ?? []
     expect(images).toHaveLength(2)
-    const workflows = ['ssh-hostile-hosts.yml', 'node-server-tests.yml']
-      .map((name) => readFileSync(join(root, '.github/workflows', name), 'utf8'))
-      .join('\n')
+    const workflow = readFileSync(join(root, '.github/workflows/node-server-tests.yml'), 'utf8')
     for (const image of images) {
-      expect(workflows, image).toContain(image)
+      expect(workflow, image).toContain(image)
     }
   })
 
@@ -182,7 +197,8 @@ describe('SKILL.md stays in sync with the repo', () => {
   })
 
   it('gets the local build identity shape that package-and-install.sh reads', async () => {
-    const build = await import(pathToFileURL(join(root, 'config/scripts/build-mac-local.mjs')).href)
+    const buildScript = join(root, 'config/scripts/desktop-distribution/macos/build-mac-local.mjs')
+    const build = await import(pathToFileURL(buildScript).href)
     const identity = build.getLocalBuildIdentity()
     expect(identity.commit).toMatch(/^[0-9a-f]{7,12}$/)
     expect(identity.version).toMatch(new RegExp(`-local\\.\\d+\\.${identity.commit}$`))
@@ -190,16 +206,18 @@ describe('SKILL.md stays in sync with the repo', () => {
 
   it('keeps the proof template imports available in the e2e store', () => {
     const template = readFileSync(join(skill, 'assets/proof-shots.spec.template.ts'), 'utf8')
-    const imports = template.match(/import\s*\{([^}]+)\}\s*from ['"]\.\/helpers\/store['"]/)
+    const imports = template.match(
+      /import\s*\{([^}]+)\}\s*from ['"]\.\/desktop\/renderer-probes\/store['"]/
+    )
     expect(imports).not.toBeNull()
     const names = imports[1].split(',').map((name) => name.trim())
     expect(names.length).toBeGreaterThan(0)
-    const store = readFileSync(join(root, 'tests/e2e/helpers/store.ts'), 'utf8')
+    const store = readFileSync(join(root, 'tests/e2e/desktop/renderer-probes/store.ts'), 'utf8')
     for (const name of names) {
       expect(store, name).toMatch(new RegExp(`export (?:async )?function ${name}\\b`))
     }
-    expect(template).toMatch(/from ['"]\.\/helpers\/orca-app['"]/)
-    expect(existsSync(join(root, 'tests/e2e/helpers/orca-app.ts'))).toBe(true)
+    expect(template).toMatch(/from ['"]\.\/desktop\/electron-fixtures\/orca-app['"]/)
+    expect(existsSync(join(root, 'tests/e2e/desktop/electron-fixtures/orca-app.ts'))).toBe(true)
   })
 })
 

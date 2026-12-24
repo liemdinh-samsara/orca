@@ -36,7 +36,7 @@ pnpm install                                                # first time; also `
 
 `package.json` pins Node 24, and a newer system Node breaks native modules. Native modules are built for one runtime at a time:
 
-- Unit tests need `node config/scripts/ensure-native-runtime.mjs --runtime=node`.
+- Unit tests need `node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node`.
 - E2E runs and packaging need `pnpm run ensure:electron-runtime`.
 
 The scripts switch runtimes for you. Run the switch yourself only when calling vitest directly.
@@ -48,7 +48,7 @@ Before touching code, decide what a reviewer needs to see. Write it down as one 
 - **Renderer behavior** (panes, tabs, settings, sidebar, dialogs): use an untracked e2e proof spec. Copy `assets/proof-shots.spec.template.ts` to `tests/e2e/zz-proof-<slug>.spec.ts`.
   - Drive the flow the way a person would: the store action a button calls, or the UI itself.
   - Call `shot()` at the moment that shows the difference, and `record()` the state behind it.
-  - The same file runs against both builds, so use only APIs that exist before *and* after the change.
+  - The same file runs against both builds, so use only APIs that exist before _and_ after the change.
 - **Packaged-only behavior** (update checks, signing, first launch, anything that depends on `app.isPackaged`): use `scripts/packaged-proof.sh` against a packaged `Orca.app`. The current `/Applications/Orca.app` or `dist/mac-*/Orca.app` is your BEFORE until you rebuild.
 - **Can't be captured** (a real SSO login, hardware): say so in the report and ask the user to check it by hand.
 
@@ -68,7 +68,7 @@ For packaged behavior:
   --wait-for '[aria-label="Update available"]' --timeout 60000 --report-js 'window.api.updater.getStatus()'
 ```
 
-`packaged-proof.sh` hides dialogs and toasts before the screenshot, because a hidden window ignores clicks and Escape. Pass `--keep-overlays` if the overlay *is* the thing being proven. Crop with `sips -c <h> <w> --cropOffset <y> <x> in.png --out out.png` when the relevant bit is small. sips ignores an offset of `0 0` and crops the center, so use `1 1` to crop from the top-left.
+`packaged-proof.sh` hides dialogs and toasts before the screenshot, because a hidden window ignores clicks and Escape. Pass `--keep-overlays` if the overlay _is_ the thing being proven. Crop with `sips -c <h> <w> --cropOffset <y> <x> in.png --out out.png` when the relevant bit is small. sips ignores an offset of `0 0` and crops the center, so use `1 1` to crop from the top-left.
 
 Open each BEFORE image with the Read tool. A screenshot of the wrong state, such as an onboarding modal or an empty pane, proves nothing.
 
@@ -77,7 +77,7 @@ Open each BEFORE image with the Read tool. A screenshot of the wrong state, such
 - Search for an existing implementation first (AGENTS.md "Reuse Before Reimplementing"). In this session, the browser right-pane placement reused the mobile emulator's `findReusableRightSplitGroupId`.
 - Add unit tests for the logic and a **committed** e2e spec (not `zz-proof-*`) that asserts the new behavior, so it stays covered.
 - When a behavior change breaks upstream tests, update them only when the new behavior is intended. If the change touches a path the request didn't cover, scope it out instead. Example: moving tabs on the paired-runtime (remote Orca server) path broke 5 specs and stole focus, so that path was excluded.
-- Upstream e2e helpers seed repos through `window.api.repos.add`. If you change a new-project default, opt the fixtures out in `tests/e2e/helpers/orca-app.ts` and `orca-restart.ts`, the way `inPlaceWorkspaces: false` is set there.
+- Upstream e2e helpers seed repos through `window.api.repos.add`. If you change a new-project default, opt the fixtures out in `tests/e2e/desktop/electron-fixtures/orca-app.ts` and `orca-restart.ts`, the way `inPlaceWorkspaces: false` is set there.
 - User-facing strings use `translate(key, default)`; run `pnpm run sync:localization-catalog`.
 - Register the change in `config/fork/fork-features.json`: a new feature entry, or the existing feature's `paths`, tests and `appProof`. The weekly upstream sync runs exactly these tests, so an unregistered change is unprotected.
 
@@ -90,7 +90,7 @@ pnpm tc                                        # or tc:node / tc:web
 pnpm exec oxlint <changed files>
 pnpm run check:code-quality:changed            # no type assertions, no restyled ui primitives, max-lines
 pnpm exec oxfmt --check <changed files>
-node config/scripts/ensure-native-runtime.mjs --runtime=node
+node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node
 pnpm exec vitest run --config config/vitest.config.ts <dirs you touched>
 node config/scripts/fork-contract.mjs check            # every fork change registered with tests
 node config/scripts/fork-contract.mjs run              # all fork unit, mobile and check tests
@@ -130,7 +130,7 @@ Read every `after-*.png` next to its `before-*.png`. A passing test only shows t
 This runs `pnpm build`, then `scripts/ensure-orcad-template.sh`, then electron-builder `--dir` for this Mac's arch with a `<base>-local.<timestamp>.<commit>` version, then signing and install.
 
 - **SSH server template:** every SSH connect deploys the orcad server from `Resources/orcad-template`, so a build without it reaches no SSH host ("this Orca build doesn't include the server"). The script builds the template for linux-x64-glibc, linux-arm64-glibc and this Mac. The Linux node-pty slots compile in CI's manylinux images under Docker, once (~15 min emulated for x64), then come from `~/.cache/orca-local-build/orcad-prebuilds`. Packaging fails, and nothing is installed, if Docker is missing on that first run or the packaged template doesn't verify.
-- **SSH proof:** for changes near SSH, or after an upstream sync, run the Docker SSH specs against the template before installing: `ORCA_E2E_SSH_DOCKER=1 ORCA_E2E_ORCAD_CONVERT_HOST=docker ORCA_E2E_ORCAD_CONVERT_TEMPLATE=$PWD/out/orcad-template` with `tests/e2e/ssh-orcad-auto-convert.spec.ts` and the specs in `config/scripts/run-ssh-docker-e2e.mjs`. Without the template variable those specs skip silently, which proves nothing.
+- **SSH proof:** for changes near SSH, or after an upstream sync, run the Docker SSH specs against the template before installing: `ORCA_E2E_ORCAD_CONVERT_TEMPLATE=$PWD/out/orcad-template node config/scripts/run-ssh-docker-e2e.mjs`. Without the template variable those specs skip silently, which proves nothing.
 
 - **Signing:** it signs with the self-signed "Orca Local Signing" identity, creating it on first use. Never sign ad-hoc (`--sign -`). Ad-hoc signing ties keychain trust to each build's hash, so the "orca Safe Storage" password prompt returns after every reinstall even with Always Allow. With the stable identity the user clicks Always Allow once.
 - **Install:** it quits Orca and immediately swaps `/Applications/Orca.app`; the old copy goes to `~/.Trash`. The swap happens right away because agent hooks relaunch Orca by bundle ID within seconds. Terminals survive because the terminal daemon keeps running.

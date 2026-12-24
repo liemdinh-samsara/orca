@@ -9,27 +9,97 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer, type RequestListener, type Server } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import type { Locator, Page } from '@stablyai/playwright-test'
-import type { ProviderRateLimits } from '../../src/shared/rate-limit-types'
-import { guestUrl, waitForGuestUrl } from './helpers/browser-split-guest-probes'
-import { removeWorktreeViaStore } from './helpers/dead-terminal'
-import { expect, test } from './helpers/orca-app'
-import { openSidebarWorkspaceComposer } from './helpers/sidebar-project-dialog'
+import { expect, type Locator, type Page } from '@stablyai/playwright-test'
+import type { ProviderRateLimits } from '../../src/shared/agent-usage/rate-limits/rate-limit-types'
+import { test } from './desktop/electron-fixtures/orca-app'
 import {
   ensureTerminalVisible,
   getActiveWorktreeId,
   waitForActiveWorktree,
   waitForSessionReady
-} from './helpers/store'
+} from './desktop/renderer-probes/store'
+import { removeWorktreeViaStore } from './terminal/input/dead-terminal'
+import { waitForActivePanePtyId } from './terminal/input/terminal'
+import { getTerminalContent } from './terminal/layout/terminal-pane-identity'
 import {
   execInTerminal,
-  getTerminalContent,
-  waitForActivePanePtyId,
   waitForActiveTerminalManager,
   waitForTerminalOutput
-} from './helpers/terminal'
-import { createTerminalTabFromMenu } from './helpers/terminal-tab-menu'
-import { waitForPtyShellEcho } from './terminal-pty-readiness'
+} from './terminal/layout/terminal-pane-operations'
+import { createTerminalTabFromMenu } from './terminal/layout/terminal-tab-menu'
+import { waitForPtyShellEcho } from './terminal/lifecycle/terminal-pty-readiness'
+import { openSidebarWorkspaceComposer } from './workspaces/sidebar/sidebar-project-dialog'
+
+// Why inline: upstream deleted the shared browser guest probes in v1.4.321.
+function guestSelector(browserTabId: string): string {
+  return `[data-browser-overlay-tab-id="${browserTabId}"] webview`
+}
+
+async function guestUrl(page: Page, browserTabId: string): Promise<string | null> {
+  return page.evaluate((selector) => {
+    const webview = document.querySelector<Electron.WebviewTag>(selector)
+    try {
+      return webview?.getURL() ?? null
+    } catch {
+      return null
+    }
+  }, guestSelector(browserTabId))
+}
+
+async function evaluateInGuest<T>(page: Page, browserTabId: string, code: string): Promise<T> {
+  return page.evaluate(
+    ({ selector, script }) => {
+      const webview = document.querySelector<Electron.WebviewTag>(selector)
+      if (!webview) {
+        throw new Error('Browser guest unavailable')
+      }
+      return webview.executeJavaScript(script, true)
+    },
+    { selector: guestSelector(browserTabId), script: code }
+  )
+}
+
+function markdownView(page: Page, browserTabId: string): Promise<string | null> {
+  return evaluateInGuest(
+    page,
+    browserTabId,
+    'document.documentElement.dataset.orcaMarkdownView ?? null'
+  )
+}
+
+function clickGuestToggle(page: Page, browserTabId: string): Promise<unknown> {
+  return evaluateInGuest(
+    page,
+    browserTabId,
+    `document.querySelector('.orca-markdown-toggle').click()`
+  )
+}
+
+const MARKDOWN_PAGES: Record<string, string> = {
+  '/docs/README.md': [
+    '# Sample Project',
+    '',
+    'See the [guide](./guide.md).',
+    '',
+    '| Feature | Status |',
+    '| --- | --- |',
+    '| Tables | Done |',
+    '',
+    '```ts',
+    'const answer = 42',
+    '```',
+    '',
+    '<img src="missing.png" onerror="document.title = \'pwned\'">',
+    '<a href="javascript:document.title=\'pwned\'">bad link</a>',
+    "<script>document.title = 'pwned'</script>",
+    ''
+  ].join('\n'),
+  '/docs/guide.md': '# Guide\n\nThe second page.\n'
+}
+
+async function waitForGuestUrl(page: Page, browserTabId: string, url: string): Promise<void> {
+  await expect.poll(() => guestUrl(page, browserTabId), { timeout: 20_000 }).toBe(url)
+}
 
 const outDir = process.env.PROOF_DIR ?? tmpdir()
 const label = process.env.PROOF_LABEL ?? 'shot'
@@ -686,7 +756,10 @@ test.describe('fork proof', () => {
 // --- Features that need an SSH host or a real Okta sign-in ---------------------------------
 
 const COVERED_ELSEWHERE = [
-  ['ssh-okta-verify-ports', 'tests/e2e/ssh-orcad-browser-routing.spec.ts'],
+  [
+    'ssh-okta-verify-ports',
+    'src/main/browser/routing/sessions/browser-route-session-okta-verify.test.ts'
+  ],
   ['ssh-project-mapped-path', 'tests/e2e/ssh-project-path-prefix-setup.spec.ts'],
   ['ssh-local-terminal', 'tests/e2e/ssh-local-terminal-from-remote-workspace.spec.ts'],
   ['cross-host-workspace-nesting', 'tests/e2e/ssh-cross-host-workspace-nesting.spec.ts']

@@ -10,7 +10,9 @@ node_version="${NODE_VERSION:-24.13.1}"
 curl -fsSL "https://nodejs.org/dist/v${node_version}/node-v${node_version}-linux-${node_arch}.tar.xz" -o /tmp/node.tar.xz
 mkdir -p /opt/node && tar -xJf /tmp/node.tar.xz -C /opt/node --strip-components=1
 export PATH=/opt/node/bin:$PATH
-npm install -g pnpm@12.8.1 >/dev/null
+# Why the repo's pin: an older pnpm can refuse the lockfile with --frozen-lockfile.
+pnpm_version="$(node -p "require('/work/package.json').packageManager.split('@')[1].split('+')[0]")"
+npm install -g "pnpm@$pnpm_version" >/dev/null
 mkdir -p /build
 tar -C /work --exclude=node_modules --exclude=./out --exclude=./dist --exclude=./.git -cf - . | tar -C /build -xf -
 cd /build

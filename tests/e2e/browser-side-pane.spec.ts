@@ -50,6 +50,10 @@ test('opens new browser tabs in a right-hand pane with vertical tabs', async ({ 
 
   await openNewBrowserTab(orcaPage, terminalGroupId)
   await expect.poll(async () => (await readPanes(orcaPage, worktreeId)).groupIds).toHaveLength(2)
+  // Why poll: v1.4.321 registers the browser tab after main creates the pane.
+  await expect
+    .poll(async () => (await readPanes(orcaPage, worktreeId)).browserGroupIds)
+    .toHaveLength(1)
   const first = await readPanes(orcaPage, worktreeId)
   const sidePaneId = first.groupIds.find((id) => id !== terminalGroupId)!
   expect(first.layout).toMatchObject({

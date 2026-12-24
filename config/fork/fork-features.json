@@ -645,6 +645,29 @@
         "surface": "desktop",
         "steps": "Use the e2e-mode build and an untracked tests/e2e/zz-proof-paired-local-links.spec.ts copied from tests/e2e/paired-local-page-new-tab-links.spec.ts with shot()/record() from proof-shots.spec.template.ts, run with SKIP_BUILD=1 ORCA_BACKGROUND_LAUNCH=1 playwright --project electron-headless. Launch launchHeadlessPairedRuntimeHost({ withoutBrowser: true }) (a server that cannot stream, like a devbox), pair a client, select the runtime worktree, and createBrowserTab(worktreeId, startBrowserLinkServer().sourceUrl, { browserRuntimeEnvironmentId: null }). Cmd-click #modifier-link via guest sendInputEvent, then right-click #external-link and choose Open Link In Orca Browser, focus the /destination tab and screenshot. AFTER: three tabs all pinnedLocal and the Linked destination page renders, no remote-browser-pane. BEFORE: Cmd-click opens nothing and the context-menu tab is a Remote browser pane with Cannot reach the remote server. This backport becomes redundant once the fork syncs past upstream bda4b7c9449."
       }
+    },
+    {
+      "id": "awake-no-display-lock",
+      "title": "Keep-awake prevents system sleep only, never the display (upstream ships this behind a Keep screen on setting, off by default; the fork guards the default)",
+      "commits": ["bf54346059"],
+      "paths": [
+        "src/main/power/agent-awake-service.ts",
+        "src/main/power/electron-awake-blocker.ts",
+        "src/main/power/macos-system-sleep-assertion.ts"
+      ],
+      "unit": [
+        "src/main/power/agent-awake-service-display-sleep.test.ts",
+        "src/main/power/agent-awake-service.test.ts",
+        "src/main/power/keep-screen-on.test.ts"
+      ],
+      "unitSupport": [],
+      "mobile": [],
+      "e2e": [],
+      "checks": [],
+      "appProof": {
+        "surface": "desktop",
+        "steps": "Power assertions are only visible in macOS, so prove the real service in stock Electron with no window: bundle it with node_modules/.bin/esbuild src/main/power/agent-awake-service.ts --bundle --platform=node --external:electron --format=cjs, then run a tiny Electron main script (add app.on('window-all-closed', () => {})) that does `new AgentAwakeService({ powerMonitor: null })`, `setMode('on')`, waits ~1.5s, and prints the lines of `pmset -g assertions` that contain its own pid and its caffeinate child, then `setMode('off')` and prints them again. With the default Keep screen on off, caffeinate holds PreventUserIdleSystemSleep/PreventSystemSleep and no PreventUserIdleDisplaySleep; repeat with `{ platform: 'win32' }` to force the Electron fallback and see NoIdleSleepAssertion, not NoDisplaySleepAssertion. Calling setKeepScreenOn(true) is the only way to see a display hold; both clear on 'off'."
+      }
     }
   ]
 }

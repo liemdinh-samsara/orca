@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { existsSync } from 'node:fs'
-import type { Repo } from '../shared/repo-types'
+import type { Repo } from '../shared/repository/repo-types'
 import { resolveProjectStartFolderCwd } from './project-start-folder-cwd'
 
 vi.mock('node:fs', () => ({ existsSync: vi.fn() }))

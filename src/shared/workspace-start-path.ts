@@ -1,5 +1,5 @@
-import { isWindowsAbsolutePathLike } from './cross-platform-path'
-import type { Repo } from './repo-types'
+import { isWindowsAbsolutePathLike } from './file-access/cross-platform-path'
+import type { Repo } from './repository/repo-types'
 
 /** '' clears the setting; null rejects absolute paths and paths that climb out of the workspace. */
 export function normalizeWorkspaceStartPath(value: string): string | null {

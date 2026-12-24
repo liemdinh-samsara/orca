@@ -24,75 +24,69 @@
         "src/main/ipc/worktrees/listing/ssh-worktree-fallback.ts",
         "src/main/ipc/worktrees/removal/execute-worktree-removal.ts",
         "src/main/ipc/worktrees/removal/register-worktree-removal-handlers.ts",
-        "src/main/persistence/loading-store/repo-lifecycle-operations.ts",
+        "src/main/persistence/loading-store/project-catalog/repo-lifecycle-operations.ts",
         "src/main/persistence/tracking-repos/repo-update-operations.ts",
         "src/main/project-start-folder-cwd.ts",
-        "src/main/runtime/repo-worktree-row-resolution.ts",
-        "src/main/runtime/runtime-managed-worktree-queries.ts",
-        "src/main/runtime/runtime-repository-settings-controller.ts",
-        "src/main/runtime/runtime-worktree-terminal-provisioning.ts",
+        "src/main/runtime/workspaces/catalog/repo-worktree-row-resolution.ts",
+        "src/main/runtime/workspaces/catalog/in-place-workspace-rows.ts",
+        "src/main/runtime/workspaces/catalog/runtime-managed-worktree-queries.ts",
+        "src/main/runtime/repositories/runtime-repository-settings-controller.ts",
+        "src/main/runtime/workspaces/startup/runtime-worktree-terminal-provisioning.ts",
         "src/main/runtime/terminal/launch/terminal-workspace-scope.ts",
-        "src/main/runtime/workspaces/workspace-creation.ts",
-        "src/main/runtime/workspaces/workspace-process-listing.ts",
-        "src/main/runtime/workspaces/workspace-process-listing-dependencies.ts",
-        "src/main/runtime/workspaces/workspace-registration-removal.ts",
-        "src/main/worktree-lineage-pruning.ts",
-        "src/renderer/src/components/TerminalLegacyTerminalPanes.tsx",
-        "src/renderer/src/components/settings/repository/RepositoryPane.tsx",
+        "src/main/runtime/workspaces/creation/workspace-creation.ts",
+        "src/main/runtime/agent-session/installation/runtime-structured-agent-host.ts",
+        "src/main/runtime/workspaces/removal/workspace-registration-removal.ts",
+        "src/main/workspaces/catalog/worktree-lineage-pruning.ts",
+        "src/renderer/src/components/terminal/workbench/TerminalLegacyTerminalPanes.tsx",
+        "src/renderer/src/components/settings/repository/RepositoryIdentitySearchRows.tsx",
+        "src/renderer/src/components/settings/repository/project/ProjectSettingsSubpageView.tsx",
         "src/renderer/src/components/settings/RepositoryWorkspaceModeSection.tsx",
-        "src/renderer/src/components/settings/repository/execution/repository-git-worktree-search-entries.ts",
-        "src/renderer/src/components/sidebar/delete-worktree-dialog-copy.ts",
-        "src/renderer/src/components/sidebar/repo-header-create-state.ts",
-        "src/renderer/src/components/terminal-pane/TerminalOverlaySlot.tsx",
-        "src/renderer/src/hooks/composer-state/runtime-target-selection.ts",
+        "src/renderer/src/components/settings/repository/worktrees/repository-git-worktree-search-entries.ts",
+        "src/renderer/src/components/sidebar/workspace-actions/deletion/delete-worktree-dialog-copy.ts",
+        "src/renderer/src/components/sidebar/worktree-list/rows/repo-header-create-state.ts",
+        "src/renderer/src/components/terminal-pane/mounting/TerminalOverlaySlot.tsx",
+        "src/renderer/src/hooks/composer-state/workspace-target/runtime-target-selection.ts",
         "src/renderer/src/i18n/locales/en.json",
-        "src/renderer/src/lib/launch-agent-background-session.ts",
         "src/renderer/src/lib/workspace-start-cwd.ts",
-        "src/renderer/src/lib/worktree-creation-ready-toast.tsx",
-        "src/renderer/src/lib/worktree-setup-issue-command-queue.ts",
+        "src/renderer/src/lib/workspace/creation/worktree-creation-ready-toast.tsx",
+        "src/renderer/src/lib/workspace/activation/initial-surface/worktree-setup-issue-command-queue.ts",
         "src/renderer/src/store/repos/repo-state.ts",
         "src/shared/in-place-workspaces.ts",
-        "src/shared/repo-types.ts",
-        "src/shared/rpc-contract/repo-update-params.ts",
+        "src/shared/repository/repo-types.ts",
+        "src/shared/rpc-contract/projects/repo-update-params.ts",
         "src/shared/workspace-start-path.ts",
-        "tests/e2e/helpers/orca-app.ts",
-        "tests/e2e/helpers/orca-restart.ts",
-        "src/main/runtime/workspaces/workspace-process-listing-dependencies.ts",
-        "tests/e2e/helpers/repo-with-workspaces.ts"
+        "tests/e2e/desktop/electron-fixtures/orca-app.ts",
+        "tests/layout-owner-e2e/helpers/orca-app.ts",
+        "tests/e2e/desktop/electron-fixtures/orca-restart.ts",
+        "tests/layout-owner-e2e/helpers/orca-restart.ts",
+        "src/main/ipc/repos/repo-workspace-mode-updates.ts",
+        "src/main/ipc/worktrees/in-place-workspace-flow.test-fixture.ts"
       ],
       "unit": [
         "src/main/ipc/repos-local-add-and-project-setup.test.ts",
-        "src/main/ipc/worktrees-in-place-workspace-flow.test.ts",
-        "src/main/ipc/worktrees-local-create-flow.test.ts",
+        "src/main/ipc/worktrees/in-place-workspace-flow.test.ts",
         "src/main/ipc/worktrees-removal-recovery.test.ts",
         "src/main/ipc/worktrees/listing/in-place-workspace-catalog.test.ts",
         "src/main/persistence-in-place-workspace-default.test.ts",
-        "src/main/persistence/tracking-repos/persistence-repo-lifecycle.test.ts",
         "src/main/project-start-folder-cwd.test.ts",
         "src/main/runtime/orca-runtime-structured-session-start-folder.test.ts",
         "src/main/runtime/orca-runtime-terminal-cwd.test.ts",
-        "src/main/runtime/repo-worktree-row-resolution.test.ts",
-        "src/main/runtime/runtime-managed-worktree-queries.test.ts",
-        "src/main/runtime/runtime-repository-settings-controller.test.ts",
-        "src/main/runtime/runtime-worktree-terminal-provisioning.test.ts",
-        "src/main/worktree-lineage-pruning.test.ts",
+        "src/main/runtime/workspaces/catalog/repo-worktree-row-resolution.test.ts",
+        "src/main/runtime/workspaces/catalog/runtime-managed-worktree-queries.test.ts",
+        "src/main/runtime/repositories/runtime-repository-settings-controller.test.ts",
+        "src/main/runtime/workspaces/startup/runtime-worktree-terminal-provisioning.test.ts",
+        "src/main/workspaces/catalog/worktree-lineage-pruning.test.ts",
         "src/renderer/src/components/settings/RepositoryWorkspaceModeSection.test.tsx",
-        "src/renderer/src/components/sidebar/delete-worktree-dialog-copy.test.ts",
-        "src/renderer/src/components/sidebar/repo-header-create-state.test.ts",
-        "src/renderer/src/components/terminal-startup-hold-placeholder.test.tsx",
-        "src/renderer/src/lib/launch-agent-background-session.test.ts",
+        "src/renderer/src/components/sidebar/workspace-actions/deletion/delete-worktree-dialog-copy.test.ts",
+        "src/renderer/src/components/sidebar/worktree-list/rows/repo-header-create-state.test.ts",
         "src/renderer/src/lib/workspace-start-cwd.test.ts",
-        "src/renderer/src/lib/worktree-creation-ready-toast.test.tsx",
-        "src/renderer/src/lib/worktree-setup-issue-command-queue.test.ts",
+        "src/renderer/src/lib/workspace/creation/worktree-creation-ready-toast.test.tsx",
+        "src/renderer/src/lib/workspace/activation/initial-surface/worktree-setup-issue-command-queue.test.ts",
         "src/shared/in-place-workspaces.test.ts",
-        "src/shared/workspace-start-path.test.ts"
+        "src/shared/workspace-start-path.test.ts",
+        "src/main/runtime/workspaces/creation/in-place-workspace-runtime-create.test.ts"
       ],
-      "unitSupport": [
-        {
-          "file": "src/main/runtime/orca-runtime-tests/local-worktree-creation.spec.ts",
-          "runner": "src/main/runtime/orca-runtime.test.ts"
-        }
-      ],
+      "unitSupport": [],
       "mobile": [],
       "e2e": ["tests/e2e/in-place-workspace-create.spec.ts"],
       "checks": [],
@@ -107,46 +101,53 @@
       "commits": ["1c4ab052bb"],
       "paths": [
         "src/renderer/src/assets/main.css",
-        "src/renderer/src/components/tab-bar/TabBarItemRow.tsx",
-        "src/renderer/src/components/tab-bar/drop-indicator.ts",
-        "src/renderer/src/components/tab-bar/tab-bar-item-surface.tsx",
+        "src/renderer/src/components/tab-bar/model/TabBarItemRow.tsx",
+        "src/renderer/src/components/tab-bar/strip/drop-indicator.ts",
+        "src/renderer/src/components/tab-bar/model/tab-bar-item-surface.tsx",
         "src/renderer/src/components/tab-bar/tab-bar-props.ts",
-        "src/renderer/src/components/tab-bar/tab-bar-surface.tsx",
-        "src/renderer/src/components/tab-group/TabGroupPaneActionsMenu.tsx",
+        "src/renderer/src/components/tab-bar/strip/tab-bar-surface.tsx",
+        "src/renderer/src/components/tab-group/panel/TabGroupPaneActionsMenu.tsx",
         "src/renderer/src/components/tab-group/TabGroupPanel.tsx",
+        "src/renderer/src/components/tab-group/panel/TabGroupHeaderStrip.tsx",
+        "src/renderer/src/components/tab-group/panel/TabGroupStripActions.tsx",
+        "src/renderer/src/components/tab-group/panel/tab-strip-side-column.tsx",
         "src/renderer/src/components/tab-group/TabStripOrientationToggle.tsx",
-        "src/renderer/src/components/tab-group/tab-drag-data.ts",
-        "src/renderer/src/components/tab-group/tab-group-panel-split-target.ts",
-        "src/renderer/src/components/tab-group/tab-insertion.ts",
+        "src/renderer/src/components/tab-group/drag/tab-drag-data.ts",
+        "src/renderer/src/components/tab-group/drag/tab-group-panel-split-target.ts",
+        "src/renderer/src/components/tab-group/drag/tab-insertion.ts",
         "src/renderer/src/i18n/locales/en.json",
         "src/renderer/src/store/slices/tabs/create-tabs-slice.ts",
         "src/renderer/src/store/slices/tabs/tabs-slice-contract.ts",
         "src/renderer/src/store/slices/tabs/tabs-strip-orientation-actions.ts",
-        "src/shared/tab-types.ts",
-        "src/shared/workspace-layout/workspace-layout-beside.ts",
-        "src/shared/workspace-layout/workspace-layout-disk-fields.ts",
-        "src/shared/workspace-layout/workspace-layout-load-workspace.ts",
-        "src/shared/workspace-layout/workspace-layout-save.ts",
-        "src/shared/workspace-layout/workspace-layout-view-prune.ts",
-        "src/shared/workspace-layout/workspace-layout-view-tab-closes.ts",
-        "src/shared/workspace-session-schema.ts",
-        "src/shared/workspace-session-tab-group-schema.ts"
+        "src/shared/workspace-layout/tab-groups/tab-types.ts",
+        "src/shared/workspace-layout/persistence/workspace-layout-beside.ts",
+        "src/shared/workspace-layout/persistence/workspace-layout-disk-fields.ts",
+        "src/shared/workspace-layout/persistence/workspace-layout-load-workspace.ts",
+        "src/shared/workspace-layout/persistence/workspace-layout-stored-views.ts",
+        "src/shared/workspace-layout/persistence/workspace-layout-save.ts",
+        "src/shared/workspace-layout/persistence/workspace-layout-save-view-fields.ts",
+        "src/main/persistence/window-save-view-cached-normalize.ts",
+        "src/renderer/src/store/workspace-layout/frames/workspace-layout-frame-store-view.ts",
+        "src/shared/workspace-layout/client-views/workspace-layout-view-tab-closes.ts",
+        "src/shared/workspace-session/workspace-session-tab-schemas.ts",
+        "config/oxlint-plugins/app-store-action-keys.mjs"
       ],
       "unit": [
-        "src/renderer/src/components/tab-bar/TabBar.vertical-orientation.test.ts",
-        "src/renderer/src/components/tab-bar/drop-indicator.test.ts",
-        "src/renderer/src/components/tab-group/TabGroupPaneActionsMenu.test.tsx",
+        "src/renderer/src/components/tab-bar/TabBar.vertical-orientation.test.tsx",
+        "src/renderer/src/components/tab-bar/model/tab-bar-item-surface.vertical-orientation.test.ts",
+        "src/renderer/src/components/tab-bar/strip/drop-indicator.test.ts",
+        "src/renderer/src/components/tab-group/panel/TabGroupPaneActionsMenu.test.tsx",
         "src/renderer/src/components/tab-group/TabGroupPanel.vertical-orientation.test.tsx",
         "src/renderer/src/components/tab-group/TabStripOrientationToggle.test.tsx",
-        "src/renderer/src/components/tab-group/tab-group-panel-split-target.test.ts",
-        "src/renderer/src/components/tab-group/tab-insertion.test.ts",
-        "src/renderer/src/store/slices/tabs-hydration-group-validation.test.ts",
-        "src/renderer/src/store/slices/tabs-pane-layout-operations.test.ts",
-        "src/shared/workspace-layout/workspace-layout-fact-locations.test.ts",
-        "src/shared/workspace-layout/workspace-layout-strip-orientation.test.ts",
-        "src/shared/workspace-session-schema.test.ts",
-        "src/shared/workspace-session-strip-orientation.test.ts",
-        "src/shared/workspace-session-tab-group-schema.test.ts"
+        "src/renderer/src/components/tab-group/drag/tab-group-panel-split-target.test.ts",
+        "src/renderer/src/components/tab-group/drag/tab-insertion.vertical-orientation.test.ts",
+        "src/renderer/src/store/slices/tabs/tabs-hydration-strip-orientation.test.ts",
+        "src/renderer/src/store/slices/tabs/tabs-strip-orientation-actions.test.ts",
+        "src/shared/workspace-layout/persistence/workspace-layout-strip-orientation.test.ts",
+        "src/main/persistence/window-save-view-cached-normalize.strip-orientation.test.ts",
+        "src/shared/workspace-session/workspace-session-strip-orientation.test.ts",
+        "src/shared/workspace-session/workspace-session-tab-group-schema.test.ts",
+        "src/renderer/src/store/actions.test.ts"
       ],
       "unitSupport": [],
       "mobile": [],
@@ -161,7 +162,10 @@
       "id": "local-build-skip-updates",
       "title": "Local builds skip background update checks",
       "commits": ["dc941c5618"],
-      "paths": ["src/main/updater/updater-setup.ts", "src/shared/app-version.ts"],
+      "paths": [
+        "src/main/updater/lifecycle/updater-status.ts",
+        "src/shared/app-lifecycle/identity/app-version.ts"
+      ],
       "unit": ["src/main/updater.startup-scheduling.test.ts", "src/shared/app-version.test.ts"],
       "unitSupport": [],
       "mobile": [],
@@ -177,22 +181,17 @@
       "title": "New browser tabs open in a right side pane",
       "commits": ["941a1135ef"],
       "paths": [
-        "src/renderer/src/components/use-terminal-create-actions.ts",
+        "src/renderer/src/components/terminal/tab-lifecycle/use-terminal-create-actions.ts",
         "src/renderer/src/lib/browser-side-pane-target.ts",
-        "src/renderer/src/lib/workspace-port-actions.ts",
-        "src/renderer/src/store/slices/browser-slice-test-harness.ts",
+        "src/renderer/src/lib/workspace-ports/workspace-port-actions.ts",
+        "src/renderer/src/lib/workspace-ports/workspace-port-urls.ts",
         "src/renderer/src/store/slices/browser/browser-side-pane-placement.ts",
         "src/renderer/src/store/slices/browser/browser-slice-contract.ts",
-        "src/renderer/src/store/slices/browser/browser-tab-actions.ts"
+        "src/renderer/src/store/slices/browser/tabs/browser-tab-actions.ts"
       ],
       "unit": [
-        "src/renderer/src/components/editor/MarkdownPreview.link-routing.interaction.test.tsx",
-        "src/renderer/src/components/right-sidebar/PortsPanel.test.tsx",
-        "src/renderer/src/components/terminal-pane/terminal-link-action-routing.test.ts",
-        "src/renderer/src/components/terminal-pane/terminal-link-click-fallback.test.ts",
-        "src/renderer/src/components/terminal-pane/terminal-link-osc-url-routing.test.ts",
-        "src/renderer/src/components/terminal-pane/terminal-runtime-host-link-routing.test.ts",
-        "src/renderer/src/components/use-terminal-create-actions.test.tsx",
+        "src/renderer/src/lib/workspace-ports/workspace-port-actions.side-pane.test.ts",
+        "src/renderer/src/components/terminal/tab-lifecycle/use-terminal-create-actions.side-pane.test.tsx",
         "src/renderer/src/lib/browser-side-pane-target.test.ts",
         "src/renderer/src/store/slices/browser/browser-side-pane-placement.test.ts"
       ],
@@ -210,13 +209,12 @@
       "title": "Slack page notifications muted in the browser",
       "commits": ["6c9afac338"],
       "paths": [
-        "src/main/browser/browser-session-partition-policies.ts",
-        "src/main/browser/browser-session-permission-policy.ts"
+        "src/main/browser/site-settings/permissions/browser-session-permission-handlers.ts",
+        "src/main/browser/site-settings/permissions/browser-session-permission-policy.ts"
       ],
       "unit": [
-        "src/main/browser/browser-session-partition-policies.test.ts",
-        "src/main/browser/browser-session-permission-policy.test.ts",
-        "src/main/browser/browser-session-registry.persistence.test.ts"
+        "src/main/browser/sessions/partition-policies/browser-session-partition-policies.slack-mute.test.ts",
+        "src/main/browser/site-settings/permissions/browser-session-permission-policy.test.ts"
       ],
       "unitSupport": [],
       "mobile": [],
@@ -233,50 +231,45 @@
       "commits": ["dcc5e6a9b4"],
       "paths": [
         "config/scripts/run-ssh-docker-e2e.mjs",
-        "src/main/runtime/runtime-worktree-lineage-controller.ts",
-        "src/renderer/src/components/new-workspace/ComposerParentWorktreePicker.tsx",
-        "src/renderer/src/components/sidebar/child-workspaces-toggle-target.ts",
-        "src/renderer/src/components/sidebar/workspace-delete-lineage.ts",
-        "src/shared/sidebar-list/worktree-lineage-projection.ts",
-        "src/renderer/src/components/sidebar/worktree-parent-candidates.ts",
-        "src/shared/resolved-worktree-lineage.ts",
+        "tests/e2e/remote/managed-ssh/host-lifecycle/orcad-managed-workspace.ts",
+        "src/main/runtime/workspaces/lineage/runtime-worktree-lineage-controller.ts",
+        "src/renderer/src/components/new-workspace/branch-selection/ComposerParentWorktreePicker.tsx",
+        "src/renderer/src/components/sidebar/workspace-card/identity/child-workspaces-toggle-target.ts",
+        "src/renderer/src/components/sidebar/workspace-actions/deletion/workspace-delete-lineage.ts",
+        "src/shared/sidebar-list/lineage/worktree-lineage-projection.ts",
+        "src/shared/sidebar-list/feed/sidebar-feed-lineage-parents.ts",
+        "src/renderer/src/components/sidebar/workspace-actions/parenting/worktree-parent-candidates.ts",
+        "src/shared/worktree/lineage/resolved-worktree-lineage.ts",
+        "src/shared/worktree/lineage/workspace-lineage-graph.ts",
         "src/main/ipc/worktrees.ts",
+        "src/shared/backend/backend-worktree-ipc-channels.ts",
         "src/main/ipc/worktrees/metadata/cross-host-lineage.ts",
         "src/main/ipc/worktrees/metadata/register-worktree-metadata-handlers.ts",
-        "src/preload/api/worktree-api.ts",
-        "src/preload/api/worktrees-bridge.ts",
+        "src/preload/api/workspaces/worktree-api.ts",
+        "src/preload/api/workspaces/worktrees-bridge.ts",
         "src/renderer/src/store/slices/worktrees/metadata/cross-host-worktree-lineage.ts",
         "src/renderer/src/store/slices/worktrees/metadata/worktree-lineage-actions.ts",
         "src/renderer/src/store/slices/worktrees/metadata/worktree-lineage-host-merge.ts",
-        "src/renderer/src/web/preload-api/web-worktrees-api.ts",
+        "src/renderer/src/web/preload-api/workspaces/web-worktrees-api.ts",
         "src/shared/worktree/cross-host-lineage-request.ts",
         "src/renderer/src/store/slices/worktrees-slice-test-harness.ts"
       ],
       "unit": [
-        "src/main/ipc/worktrees-create-metadata-persistence.test.ts",
-        "src/main/ipc/worktree-create-lineage.test.ts",
-        "src/main/ipc/worktrees-lineage-hydration.test.ts",
-        "src/main/runtime/orca-runtime.test.ts",
-        "src/renderer/src/components/sidebar/child-workspaces-toggle-target.test.ts",
-        "src/renderer/src/components/sidebar/workspace-delete-lineage.test.ts",
-        "src/renderer/src/components/sidebar/worktree-lineage-projection.test.ts",
-        "src/renderer/src/components/sidebar/worktree-list-groups-lineage-nesting.test.ts",
-        "src/renderer/src/components/sidebar/worktree-parent-eligibility.test.ts",
-        "src/renderer/src/components/sidebar/worktree-reveal-group-keys.test.ts",
-        "src/shared/resolved-worktree-lineage.test.ts",
+        "src/main/ipc/worktrees/creation/worktree-create-lineage.test.ts",
+        "src/main/ipc/worktrees/metadata/worktrees-lineage-hydration.test.ts",
+        "src/main/runtime/workspaces/lineage/runtime-worktree-lineage-controller-cross-host.test.ts",
+        "src/renderer/src/components/sidebar/workspace-card/identity/child-workspaces-toggle-target.test.ts",
+        "src/renderer/src/components/sidebar/workspace-actions/deletion/workspace-delete-lineage.test.ts",
+        "src/renderer/src/components/sidebar/worktree-list/grouping/worktree-lineage-projection.test.ts",
+        "src/renderer/src/components/sidebar/worktree-list/grouping/worktree-list-groups-lineage-nesting.test.ts",
+        "src/renderer/src/components/sidebar/workspace-actions/parenting/worktree-parent-eligibility.test.ts",
+        "src/renderer/src/components/sidebar/worktree-list/navigation/worktree-reveal-group-keys.test.ts",
+        "src/shared/worktree/lineage/resolved-worktree-lineage.test.ts",
         "src/main/ipc/worktrees/metadata/cross-host-lineage.test.ts",
-        "src/renderer/src/store/slices/worktrees-lineage-cross-host.test.ts"
+        "src/renderer/src/store/slices/worktrees-lineage-cross-host.test.ts",
+        "src/main/backend/backend-catalog-ipc-registration.test.ts"
       ],
-      "unitSupport": [
-        {
-          "file": "src/main/runtime/orca-runtime-tests/lineage-and-scan-cache.spec.ts",
-          "runner": "src/main/runtime/orca-runtime.test.ts"
-        },
-        {
-          "file": "src/main/runtime/orca-runtime-tests/lineage-cross-repo-project.spec.ts",
-          "runner": "src/main/runtime/orca-runtime.test.ts"
-        }
-      ],
+      "unitSupport": [],
       "mobile": [],
       "e2e": ["tests/e2e/ssh-cross-host-workspace-nesting.spec.ts"],
       "checks": [],
@@ -290,18 +283,17 @@
       "title": "Okta Verify ports forwarded to the desktop from SSH tabs",
       "commits": ["a47cabfa5d"],
       "paths": [
-        "src/main/browser/browser-route-session-policy.ts",
-        "tests/e2e/helpers/okta-verify-desktop-stub.ts",
-        "config/scripts/pr-e2e-source-routing.mjs"
+        "src/main/browser/routing/sessions/browser-route-session-policy.ts",
+        "tests/layout-owner-e2e/helpers/okta-verify-desktop-stub.ts"
       ],
       "unit": [
-        "src/main/browser/browser-route-session-policy.electron.test.ts",
-        "src/main/browser/browser-route-session-policy.test.ts",
-        "src/main/browser/browser-route-session-registry.test.ts"
+        "src/main/browser/routing/sessions/browser-route-session-policy.electron.test.ts",
+        "src/main/browser/routing/sessions/browser-route-session-policy.test.ts",
+        "src/main/browser/routing/sessions/browser-route-session-okta-verify.test.ts"
       ],
       "unitSupport": [],
       "mobile": [],
-      "e2e": ["tests/e2e/ssh-orcad-browser-routing.spec.ts"],
+      "e2e": [],
       "checks": [
         {
           "name": "SSH docker e2e (orcad browser routing incl. Okta Verify ports)",
@@ -320,32 +312,40 @@
       "commits": ["9e00973280"],
       "paths": [
         "config/scripts/run-ssh-docker-e2e.mjs",
+        "tests/e2e/remote/managed-ssh/host-lifecycle/orcad-managed-workspace.ts",
         "src/main/ipc/repos.ts",
         "src/main/ipc/repos/project-host-existing-folder-setup.ts",
         "src/main/ipc/repos/project-host-mapped-setup.ts",
         "src/main/ipc/repos/project-host-setup-handlers.ts",
         "src/main/ipc/repos/remote-home-path.ts",
         "src/main/ipc/repos/repo-ipc-arg-schemas.ts",
+        "src/main/ipc/repos/project-group-ipc-arg-schemas.ts",
+        "src/main/backend/backend-catalog-ipc-registration.ts",
+        "src/shared/backend/backend-worktree-ipc-channels.ts",
         "src/main/ipc/ssh/ssh-browse.ts",
-        "src/main/ssh/ssh-remote-directory-browse.ts",
-        "src/preload/api/projects-bridge.ts",
-        "src/preload/api/repository-api.ts",
-        "src/renderer/src/components/NewWorkspaceComposerCard.tsx",
-        "src/renderer/src/components/new-workspace/SetProjectLocationDialog.tsx",
+        "src/main/ssh/filesystem/ssh-remote-directory-browse.ts",
+        "src/preload/api/projects/projects-bridge.ts",
+        "src/preload/api/projects/repository-api.ts",
+        "src/renderer/src/components/new-workspace/composer/NewWorkspaceComposerCard.tsx",
+        "src/renderer/src/components/new-workspace/project-location/SetProjectLocationDialog.tsx",
         "src/renderer/src/components/new-workspace/use-mapped-project-location.ts",
-        "src/renderer/src/components/settings/SshHostAdvancedFields.tsx",
+        "src/renderer/src/components/ssh-host-form/SshHostAdvancedFields.tsx",
         "src/renderer/src/components/settings/SshProjectPathPrefixField.tsx",
-        "src/renderer/src/components/settings/ssh-target-draft.ts",
-        "src/renderer/src/components/settings/ssh-target-save-payload.ts",
+        "src/renderer/src/components/ssh-host-form/ssh-target-draft.ts",
+        "src/renderer/src/components/settings/ssh/targets/SshTargetForm.tsx",
+        "src/renderer/src/components/settings/ssh/targets/ssh-target-save-payload.ts",
         "src/renderer/src/i18n/locales/en.json",
         "src/renderer/src/store/projects/project-host-mapped-setup-actions.ts",
         "src/renderer/src/store/projects/project-host-setup-actions.ts",
         "src/renderer/src/store/projects/project-host-setup-result-merge.ts",
         "src/renderer/src/store/repos/repo-state.ts",
-        "src/renderer/src/store/slices/repos.ts",
+        "src/renderer/src/store/repos/create-repo-slice.ts",
+        "src/renderer/src/store/repos/repo-deferred-actions.ts",
         "src/shared/project-host-path-mapping.ts",
-        "src/shared/project-types.ts",
-        "src/shared/ssh-types.ts"
+        "src/shared/project/project-types.ts",
+        "src/shared/remote-runtime/ssh/ssh-types.ts",
+        "src/shared/remote-runtime/ssh/ssh-relay-grace-period.ts",
+        "config/oxlint-plugins/app-store-action-keys.mjs"
       ],
       "unit": [
         "src/main/ipc/repos-local-add-and-project-setup.test.ts",
@@ -354,13 +354,15 @@
         "src/main/ipc/repos/remote-home-path.test.ts",
         "src/main/ipc/ssh/ssh-browse.test.ts",
         "src/main/ipc/ssh-project-prefix-persistence.test.ts",
-        "src/renderer/src/components/NewWorkspaceComposerCard.set-location.test.tsx",
-        "src/renderer/src/components/new-workspace/SetProjectLocationDialog.test.tsx",
-        "src/renderer/src/components/settings/SshTargetForm.test.tsx",
-        "src/renderer/src/components/settings/ssh-target-draft.test.ts",
-        "src/renderer/src/components/settings/ssh-target-save-payload.test.ts",
-        "src/renderer/src/store/slices/repos-project-mapped-setup.test.ts",
-        "src/shared/project-host-path-mapping.test.ts"
+        "src/renderer/src/components/new-workspace/use-mapped-project-location.test.tsx",
+        "src/renderer/src/components/new-workspace/project-location/SetProjectLocationDialog.test.tsx",
+        "src/renderer/src/components/settings/ssh/targets/SshTargetForm.test.tsx",
+        "src/renderer/src/components/ssh-host-form/ssh-target-draft.test.ts",
+        "src/renderer/src/components/settings/ssh/targets/ssh-target-save-payload.test.ts",
+        "src/renderer/src/store/projects/project-host-mapped-setup-actions.test.ts",
+        "src/shared/project-host-path-mapping.test.ts",
+        "src/renderer/src/store/actions.test.ts",
+        "src/main/backend/backend-catalog-ipc-registration.test.ts"
       ],
       "unitSupport": [],
       "mobile": [],
@@ -374,7 +376,7 @@
       ],
       "appProof": {
         "surface": "desktop",
-        "steps": "Needs a local checkout under $HOME (for example ~/co/mono_projects with a github origin) and a devbox whose home mirrors it, served by its managed server (the Docker host from tests/e2e/helpers/orcad-managed-workspace.ts with ORCA_E2E_SSH_DOCKER=1 and ORCA_E2E_ORCAD_CONVERT_TEMPLATE, or a real devbox), both registered as the same project. Launch hidden with ORCA_BACKGROUND_LAUNCH=1 in e2e mode, attach over CDP. In Settings, SSH, edit the host, Advanced, set Project path prefix (or leave it empty for home) and save. Open the composer with window.__store.getState().openModal(\"new-workspace-composer\", {}), click Browse run targets, click \"Set project location on <host>\". Case A (nothing on the host): the Set project location dialog opens on the existing-folder form with the mapped path prefilled and the hint \"Nothing was found at the matching path on <host>\" - screenshot it. Case B (create the folder and git checkout on the host first): the dialog does not open, a toast \"Project set up on <host>\" appears with the start folder, and window.__store.getState().projectHostSetups has a ready entry for the ssh host whose repo carries the same workspaceStartPath/inPlaceWorkspaces; then Create workspace produces a sub workspace under that path. Delete the throwaway host setup afterwards."
+        "steps": "Needs a local checkout under $HOME (for example ~/co/mono_projects with a github origin) and a devbox whose home mirrors it, served by its managed server (a real devbox; the Docker harness behind its e2e spec was deleted upstream in #46786, so that spec is skipped), both registered as the same project. Launch hidden with ORCA_BACKGROUND_LAUNCH=1 in e2e mode, attach over CDP. In Settings, SSH, edit the host, Advanced, set Project path prefix (or leave it empty for home) and save. Open the composer with window.__store.getState().openModal(\"new-workspace-composer\", {}), click Browse run targets, click \"Set project location on <host>\". Case A (nothing on the host): the Set project location dialog opens on the existing-folder form with the mapped path prefilled and the hint \"Nothing was found at the matching path on <host>\" - screenshot it. Case B (create the folder and git checkout on the host first): the dialog does not open, a toast \"Project set up on <host>\" appears with the start folder, and window.__store.getState().projectHostSetups has a ready entry for the ssh host whose repo carries the same workspaceStartPath/inPlaceWorkspaces; then Create workspace produces a sub workspace under that path. Delete the throwaway host setup afterwards."
       }
     },
     {
@@ -383,22 +385,24 @@
       "commits": ["bb59cf22b9"],
       "paths": [
         "config/scripts/run-ssh-docker-e2e.mjs",
+        "tests/e2e/remote/managed-ssh/host-lifecycle/orcad-managed-workspace.ts",
         "src/renderer/src/components/tab-bar/TabBar.tsx",
-        "src/renderer/src/components/tab-bar/tab-bar-static-create-menu.tsx",
-        "src/renderer/src/components/tab-bar/tab-bar-surface.tsx",
-        "src/renderer/src/components/tab-bar/tab-create-menu-options.ts",
+        "src/renderer/src/components/tab-bar/create-menu/tab-bar-static-create-menu.tsx",
+        "src/renderer/src/components/tab-bar/create-menu/tab-bar-create-row-item.ts",
+        "src/renderer/src/components/tab-bar/create-menu/TabBarNewTabMenuContent.tsx",
+        "src/renderer/src/components/tab-bar/create-menu/tab-create-menu-options.ts",
         "src/renderer/src/components/tab-bar/use-tab-bar-local-terminal-menu.ts",
         "src/renderer/src/i18n/locales/en.json",
-        "src/renderer/src/lib/floating-workspace-tab-creation.ts",
+        "src/renderer/src/store/terminals/tabs/creation/terminal-active-workspace-creation.ts",
         "src/renderer/src/lib/local-terminal-for-remote-workspace.ts",
         "src/renderer/src/lib/remote-workspace-host.ts",
-        "src/renderer/src/components/tab-bar/use-tab-bar-create-menu-controller.ts"
+        "src/renderer/src/components/tab-bar/create-menu/use-tab-bar-create-menu-controller.ts"
       ],
       "unit": [
-        "src/renderer/src/components/tab-bar/TabBar.local-terminal.test.ts",
-        "src/renderer/src/components/tab-bar/tab-create-menu-options.test.ts",
+        "src/renderer/src/components/tab-bar/TabBar.local-terminal.test.tsx",
+        "src/renderer/src/components/tab-bar/create-menu/tab-create-menu-options.test.ts",
         "src/renderer/src/components/tab-bar/use-tab-bar-local-terminal-menu.test.ts",
-        "src/renderer/src/lib/floating-workspace-tab-creation.test.ts",
+        "src/renderer/src/store/terminals/tabs/creation/terminal-active-workspace-creation.startup-cwd.test.ts",
         "src/renderer/src/lib/local-terminal-for-remote-workspace.test.ts",
         "src/renderer/src/lib/remote-workspace-host.test.ts"
       ],
@@ -408,7 +412,7 @@
       "checks": [],
       "appProof": {
         "surface": "desktop",
-        "steps": "Needs a workspace on a devbox served by its managed server (the Docker host from tests/e2e/helpers/orcad-managed-workspace.ts with ORCA_E2E_SSH_DOCKER=1 and ORCA_E2E_ORCAD_CONVERT_TEMPLATE, or a real devbox) and a local checkout of the same project (same git origin) so both belong to one project. Launch hidden with ORCA_BACKGROUND_LAUNCH=1 in e2e mode and attach over CDP. Activate the SSH workspace, click the \"New tab\" button, and in the menu click \"New Local Terminal\" (BEFORE screenshot: same menu on a local workspace has no such item). AFTER screenshot: the floating terminal panel ([data-floating-terminal-panel][aria-hidden=\"false\"]) is visible with a new tab; window.__store.getState().tabsByWorktree[\"global-floating-terminal\"].at(-1).startupCwd equals the local checkout start folder; write \"echo cwd=$(pwd -P)\" through window.api.pty.write on that tab pty and read the serialized pane text for the local path; the devbox workspace tab count is unchanged and it is still active. Kill the extra floating tab afterwards."
+        "steps": "Needs a workspace on a devbox served by its managed server (a real devbox; the Docker harness behind its e2e spec was deleted upstream in #46786, so that spec is skipped) and a local checkout of the same project (same git origin) so both belong to one project. Launch hidden with ORCA_BACKGROUND_LAUNCH=1 in e2e mode and attach over CDP. Activate the SSH workspace, click the \"New tab\" button, and in the menu click \"New Local Terminal\" (BEFORE screenshot: same menu on a local workspace has no such item). AFTER screenshot: the floating terminal panel ([data-floating-terminal-panel][aria-hidden=\"false\"]) is visible with a new tab; window.__store.getState().tabsByWorktree[\"global-floating-terminal\"].at(-1).startupCwd equals the local checkout start folder; write \"echo cwd=$(pwd -P)\" through window.api.pty.write on that tab pty and read the serialized pane text for the local path; the devbox workspace tab count is unchanged and it is still active. Kill the extra floating tab afterwards."
       }
     },
     {
@@ -421,7 +425,7 @@
         "package.json",
         "pnpm-lock.yaml",
         "src/main/browser/browser-guest-markdown-viewer.ts",
-        "src/main/browser/browser-manager-guest-policy.ts",
+        "src/main/browser/guest-lifecycle/manager/registration/browser-manager-guest-policy.ts",
         "src/main/browser/markdown-viewer/markdown-document-path.ts",
         "src/main/browser/markdown-viewer/markdown-document-render.ts",
         "src/main/browser/markdown-viewer/markdown-viewer-guest-entry.ts",
@@ -430,13 +434,13 @@
         "src/renderer/src/i18n/locales/en.json",
         "src/shared/guest-script-bundle.ts",
         "src/types/guest-script-modules.ts",
-        "config/tsconfig.test.pane-launch.json"
+        "tests/e2e/browser/guest-lifecycle/browser-guest-url-probes.ts"
       ],
       "unit": [
-        "config/scripts/electron-vite-output-contract.test.ts",
+        "config/scripts/desktop-build/output-contracts/guest-script-bundle-registration.test.ts",
         "config/scripts/guest-script-bundle.test.ts",
         "src/main/browser/browser-guest-markdown-viewer.test.ts",
-        "src/main/browser/browser-manager-guest-policy-profile.test.ts",
+        "src/main/browser/guest-lifecycle/manager/registration/browser-manager-guest-markdown-viewer.test.ts",
         "src/main/browser/markdown-viewer/markdown-document-render.test.ts",
         "src/main/browser/markdown-viewer/markdown-viewer-mount.test.ts"
       ],
@@ -455,7 +459,7 @@
       "commits": ["6ab006ddd8", "8c1966cabf (docs only)"],
       "paths": [
         "mobile/app.config.js",
-        "mobile/src/notifications/push-token.ts",
+        "mobile/src/notifications/push-registration/push-token.ts",
         "mobile/tests-typecheck-baseline.txt"
       ],
       "unit": ["config/scripts/mobile-ios-release-aps-environment.test.mjs"],
@@ -476,26 +480,24 @@
       "title": "Reopen Closed Tab in tab context menus",
       "commits": ["1fcd3e3724"],
       "paths": [
-        "src/renderer/src/components/tab-bar/BrowserTab.tsx",
-        "src/renderer/src/components/tab-bar/EditorFileTabContextMenu.tsx",
+        "src/renderer/src/components/tab-bar/browser-tabs/BrowserTabContextMenu.tsx",
+        "src/renderer/src/components/tab-bar/editor-tabs/EditorFileTabContextMenu.tsx",
         "src/renderer/src/components/tab-bar/ReopenClosedTabMenuItem.tsx",
-        "src/renderer/src/components/tab-bar/SortableTabContextMenu.tsx",
+        "src/renderer/src/components/tab-bar/terminal-tabs/SortableTabContextMenu.tsx",
         "src/renderer/src/components/tab-bar/TabStripBlankAreaMenu.tsx",
-        "src/renderer/src/components/tab-bar/tab-bar-surface.tsx",
+        "src/renderer/src/components/tab-bar/strip/tab-bar-surface.tsx",
         "src/renderer/src/i18n/locales/en.json",
-        "src/renderer/src/store/slices/browser/browser-tab-focus-actions.ts",
-        "src/renderer/src/store/slices/recently-closed-tabs.ts"
+        "src/renderer/src/store/slices/browser/tabs/browser-tab-focus-actions.ts",
+        "src/renderer/src/store/slices/tabs/recently-closed-tabs.ts"
       ],
       "unit": [
-        "src/renderer/src/components/tab-bar/BrowserTab.test.tsx",
-        "src/renderer/src/components/tab-bar/EditorFileTab.test.tsx",
-        "src/renderer/src/components/tab-bar/SortableTab.rename-shortcut.test.tsx",
+        "src/renderer/src/components/tab-bar/browser-tabs/BrowserTabContextMenu.test.tsx",
         "src/renderer/src/components/tab-bar/BrowserTab.reopen-closed-tab.test.tsx",
-        "src/renderer/src/components/tab-bar/EditorFileTabContextMenu.test.tsx",
+        "src/renderer/src/components/tab-bar/editor-tabs/EditorFileTabContextMenu.reopen-closed-tab.test.tsx",
         "src/renderer/src/components/tab-bar/ReopenClosedTabMenuItem.test.tsx",
-        "src/renderer/src/components/tab-bar/SortableTabContextMenu.test.tsx",
+        "src/renderer/src/components/tab-bar/terminal-tabs/SortableTabContextMenu.reopen-closed-tab.test.tsx",
         "src/renderer/src/components/tab-bar/TabStripBlankAreaMenu.test.tsx",
-        "src/renderer/src/store/slices/recently-closed-tabs.test.ts"
+        "src/renderer/src/store/slices/tabs/recently-closed-tabs.reopen-closed-tab.test.ts"
       ],
       "unitSupport": [],
       "mobile": [],
@@ -514,13 +516,15 @@
       "title": "Codex Business monthly credit limit",
       "commits": ["116e554991"],
       "paths": [
-        "src/main/rate-limits/codex-rate-limit-window-classification.ts",
-        "src/main/rate-limits/codex-rate-limit-window-mapper.ts",
-        "src/main/rate-limits/codex-rpc-rate-limit-probe.ts"
+        "src/main/rate-limits/providers/codex/codex-rate-limit-window-classification.ts",
+        "src/main/rate-limits/providers/codex/codex-rate-limit-window-mapper.ts",
+        "src/main/rate-limits/providers/codex/codex-rpc-rate-limit-mapper.ts",
+        "src/main/rate-limits/providers/codex/codex-backend-usage-client.ts",
+        "src/main/rate-limits/providers/codex/codex-rpc-rate-limit-probe.ts"
       ],
       "unit": [
         "src/main/rate-limits/codex-fetcher-credit-balance.test.ts",
-        "src/main/rate-limits/codex-rate-limit-window-mapper.test.ts"
+        "src/main/rate-limits/providers/codex/codex-rate-limit-window-mapper.test.ts"
       ],
       "unitSupport": [],
       "mobile": [],
@@ -537,15 +541,18 @@
       "commits": ["588b9ea756"],
       "paths": [
         "src/main/rate-limits/service/service-result-policy.ts",
-        "src/renderer/src/components/status-bar/StatusBarProviderSegment.tsx",
-        "src/renderer/src/components/status-bar/UsageRosterPanel.tsx",
-        "src/renderer/src/components/status-bar/status-bar-provider-visibility.ts",
+        "src/renderer/src/components/status-bar/usage/StatusBarProviderSegment.tsx",
+        "src/renderer/src/components/status-bar/usage/UsageRosterPanel.tsx",
+        "src/renderer/src/components/status-bar/usage/credit-usage.tsx",
+        "src/renderer/src/components/status-bar/usage/provider-letter.ts",
+        "src/renderer/src/components/status-bar/usage/usage-chip-title.ts",
+        "src/renderer/src/components/status-bar/composition/status-bar-provider-visibility.ts",
         "src/renderer/src/components/status-bar/usage-credit-summary.ts",
         "src/renderer/src/i18n/locales/en.json",
-        "src/shared/currency-format.ts"
+        "src/shared/agent-usage/display/currency-format.ts"
       ],
       "unit": [
-        "src/main/rate-limits/service-refresh-orchestration.test.ts",
+        "src/main/rate-limits/service/service-refresh-orchestration.test.ts",
         "src/renderer/src/components/status-bar/status-bar-provider-visibility.test.ts",
         "src/renderer/src/components/status-bar/usage-credit-summary.test.tsx",
         "src/shared/currency-format.test.ts"
@@ -556,7 +563,7 @@
       "checks": [],
       "appProof": {
         "surface": "desktop",
-        "steps": "Desktop launched hidden from an e2e-mode build (VITE_EXPOSE_STORE=true electron-vite build --mode e2e; ORCA_BACKGROUND_LAUNCH=1; Playwright electron-headless over CDP; screenshots with page.screenshot, never computer-use). Seed disposable state only: through window.__store.getState().setRateLimitsFromPush({ ...state.rateLimits, claude: { provider: 'claude', session: null, weekly: null, extraUsage: { unit: 'currency', balance: 980.4, currencyCode: 'USD', spent: 19.6, spendLimit: 1000, spentPercent: 1.96, enabled: true, disabledReason: null, resetsAt: null }, status: 'ok', ... } }) exactly as tests/e2e/status-bar-credit-usage.spec.ts does. BEFORE (588b9ea756^): the footer .status-bar-usage-cluster [data-usage-chip=\"claude\"] is a bare icon and the 'Usage' popover row says 'No usage data'. AFTER: the chip reads '$19.60 / $1,000' with a spend bar and the popover row shows the same text plus a 'credits' bar at 2%. Then check the edge states by pushing variants: balance only (no spend limit) -> '$980.40 bal' without a bar; status 'error' on the same snapshot -> text stays with a warning triangle; shrink the window (Playwright setViewportSize or CDP Emulation.setDeviceMetricsOverride) to see the letter-badge dot and the +N overflow chip title ('Also: Claude $19.60 / $1,000'); and toggle the usage display mode (compact vs verbose) to confirm the bar disappears in compact. The main-process half (credit-only snapshot kept through a failed refresh) has no UI to drive hidden; it is proven by the service unit test."
+        "steps": "Desktop launched hidden from an e2e-mode build (VITE_EXPOSE_STORE=true electron-vite build --mode e2e; ORCA_BACKGROUND_LAUNCH=1; Playwright electron-headless over CDP; screenshots with page.screenshot, never computer-use). Seed disposable state only: through window.__store.getState().setRateLimitsFromPush({ ...state.rateLimits, claude: { provider: 'claude', session: null, weekly: null, extraUsage: { unit: 'currency', balance: 980.4, currencyCode: 'USD', spent: 19.6, spendLimit: 1000, spentPercent: 1.96, enabled: true, disabledReason: null, resetsAt: null }, status: 'ok', ... } }) exactly as tests/e2e/status-bar-credit-usage.spec.ts does. BEFORE (588b9ea756^): the footer [data-usage-row] [data-usage-chip=\"claude\"] is a bare icon and the 'Usage' popover row says 'No usage data'. AFTER: the chip reads '$19.60 / $1,000' (plus a spend bar in the Detailed usage mode; upstream's default compact mode shows the text alone) and the popover row shows the same text plus a 'credits' bar at 2%. Then check the edge states by pushing variants: balance only (no spend limit) -> '$980.40 bal' without a bar; status 'error' on the same snapshot -> text stays with a warning triangle; shrink the window (Playwright setViewportSize or CDP Emulation.setDeviceMetricsOverride) to see the letter-badge dot and the +N overflow chip title ('Also: Claude $19.60 / $1,000'); and toggle the usage display mode (compact vs verbose) to confirm the bar disappears in compact. Live snapshots from upstream main also carry a synthetic monthly window equal to the spend percent; push one with monthly: { usedPercent: 1.96, windowMinutes: 43200, resetsAt: null, resetDescription: null } and confirm the chip still reads '$19.60 / $1,000' rather than '2%'. The main-process half (credit-only snapshot kept through a failed refresh) has no UI to drive hidden; it is proven by the service unit test."
       }
     },
     {
@@ -612,13 +619,16 @@
       "title": "Proceed Anyway on Samsara devbox certificate warnings",
       "commits": [],
       "paths": [
-        "src/main/browser/browser-certificate-trust-controller.ts",
+        "src/main/browser/certificate-trust/browser-certificate-trust-controller.ts",
+        "src/main/browser/guest-lifecycle/manager/navigation/browser-manager-guest-navigation-policy.ts",
         "src/shared/browser-certificate-proceed-hosts.ts",
-        "src/shared/browser-url.ts",
-        "tests/e2e/helpers/local-https-test-server.ts"
+        "src/shared/browser/navigation/browser-url.ts",
+        "tests/e2e/browser/local-https/local-https-test-server.ts",
+        "tests/e2e/browser/local-https/local-https-test-certificate.ts"
       ],
       "unit": [
-        "src/main/browser/browser-certificate-trust-controller.test.ts",
+        "src/main/browser/certificate-trust/browser-certificate-trust-controller.devbox.test.ts",
+        "src/main/browser/guest-lifecycle/manager/navigation/browser-manager-superseded-load-failure.test.ts",
         "src/shared/browser-certificate-proceed-hosts.test.ts"
       ],
       "unitSupport": [],
@@ -627,7 +637,7 @@
       "checks": [],
       "appProof": {
         "surface": "desktop",
-        "steps": "Use the e2e-mode build and an untracked tests/e2e/zz-proof-devbox-cert.spec.ts based on proof-shots.spec.template.ts with test.use({ orcaAppExtraArgs: [\"--host-resolver-rules=MAP orca-e2e.3.us-west-2.devbox.internal.samsara.com 127.0.0.1\"] }). Start startLocalHttpsServer({ hostname: <that host> }) from tests/e2e/helpers/local-https-test-server.ts (self-signed localhost certificate), open a browser tab on its URL and screenshot the certificate warning. AFTER shows a Proceed Anyway (Unsafe) button; click it and screenshot the page heading Local HTTPS request 1 with __localTlsState {asset:true, webSocket:true}. BEFORE (upstream/main) shows the same warning with no Proceed button. Real devbox check: open https://<user>.<n>.us-west-2.devbox.internal.samsara.com:3000/ and click Proceed Anyway."
+        "steps": "Use the e2e-mode build and an untracked tests/e2e/zz-proof-devbox-cert.spec.ts based on proof-shots.spec.template.ts with test.use({ orcaAppExtraArgs: [\"--host-resolver-rules=MAP orca-e2e.3.us-west-2.devbox.internal.samsara.com 127.0.0.1\"] }). Start startLocalHttpsServer({ hostname: <that host> }) from tests/e2e/browser/local-https/local-https-test-server.ts (self-signed localhost certificate), open a browser tab on its URL and screenshot the certificate warning. AFTER shows a Proceed Anyway (Unsafe) button; click it and screenshot the page heading Local HTTPS request 1 with __localTlsState {asset:true, webSocket:true}. BEFORE (upstream/main) shows the same warning with no Proceed button. Real devbox check: open https://<user>.<n>.us-west-2.devbox.internal.samsara.com:3000/ and click Proceed Anyway."
       }
     },
     {
@@ -635,12 +645,14 @@
       "title": "Open links from desktop pages in devbox workspaces as desktop tabs (backport of upstream bda4b7c9449, #44335)",
       "commits": [],
       "paths": [
-        "src/renderer/src/hooks/ipc-events/browser-state-ipc-bridge.ts",
-        "src/renderer/src/lib/browser-page-tab-opening.ts"
+        "src/renderer/src/hooks/ipc-events/browser/browser-state-ipc-bridge.ts",
+        "src/renderer/src/lib/browser/palette/browser-page-tab-opening.ts",
+        "tests/e2e/browser/input-navigation/browser-link-server.ts",
+        "tests/e2e/remote/paired-runtime/client-hosts/paired-client-worktree.ts"
       ],
       "unit": [
-        "src/renderer/src/hooks/ipc-events/browser-state-open-link-profile.test.ts",
-        "src/renderer/src/lib/browser-page-tab-opening.test.ts"
+        "src/renderer/src/hooks/ipc-events/browser/browser-state-open-link-devbox.test.ts",
+        "src/renderer/src/lib/browser/palette/browser-page-tab-opening.test.ts"
       ],
       "unitSupport": [],
       "mobile": [],
@@ -649,6 +661,69 @@
       "appProof": {
         "surface": "desktop",
         "steps": "Use the e2e-mode build and an untracked tests/e2e/zz-proof-paired-local-links.spec.ts copied from tests/e2e/paired-local-page-new-tab-links.spec.ts with shot()/record() from proof-shots.spec.template.ts, run with SKIP_BUILD=1 ORCA_BACKGROUND_LAUNCH=1 playwright --project electron-headless. Launch launchHeadlessPairedRuntimeHost({ withoutBrowser: true }) (a server that cannot stream, like a devbox), pair a client, select the runtime worktree, and createBrowserTab(worktreeId, startBrowserLinkServer().sourceUrl, { browserRuntimeEnvironmentId: null }). Cmd-click #modifier-link via guest sendInputEvent, then right-click #external-link and choose Open Link In Orca Browser, focus the /destination tab and screenshot. AFTER: three tabs all pinnedLocal and the Linked destination page renders, no remote-browser-pane. BEFORE: Cmd-click opens nothing and the context-menu tab is a Remote browser pane with Cannot reach the remote server. This backport becomes redundant once the fork syncs past upstream bda4b7c9449."
+      }
+    },
+    {
+      "id": "awake-no-display-lock",
+      "title": "Keep-awake prevents system sleep only, never the display (upstream ships this behind a Keep screen on setting, off by default; the fork guards the default)",
+      "commits": ["bf54346059"],
+      "paths": [
+        "src/main/power/agent-awake-service.ts",
+        "src/main/power/electron-awake-blocker.ts",
+        "src/main/power/macos-system-sleep-assertion.ts"
+      ],
+      "unit": [
+        "src/main/power/agent-awake-service-display-sleep.test.ts",
+        "src/main/power/agent-awake-service.test.ts",
+        "src/main/power/keep-screen-on.test.ts"
+      ],
+      "unitSupport": [],
+      "mobile": [],
+      "e2e": [],
+      "checks": [],
+      "appProof": {
+        "surface": "desktop",
+        "steps": "Power assertions are only visible in macOS, so prove the real service in stock Electron with no window: bundle it with node_modules/.bin/esbuild src/main/power/agent-awake-service.ts --bundle --platform=node --external:electron --format=cjs, then run a tiny Electron main script (add app.on('window-all-closed', () => {})) that does `new AgentAwakeService({ powerMonitor: null })`, `setMode('on')`, waits ~1.5s, and prints the lines of `pmset -g assertions` that contain its own pid and its caffeinate child, then `setMode('off')` and prints them again. With the default Keep screen on off, caffeinate holds PreventUserIdleSystemSleep/PreventSystemSleep and no PreventUserIdleDisplaySleep; repeat with `{ platform: 'win32' }` to force the Electron fallback and see NoIdleSleepAssertion, not NoDisplaySleepAssertion. Calling setKeepScreenOn(true) is the only way to see a display hold; both clear on 'off'."
+      }
+    },
+    {
+      "id": "mobile-skills-mid-prompt",
+      "title": "Phone chat '/' skill menu opens after other words in a message (upstream ships this; the fork guards it)",
+      "commits": ["41ceef2c51"],
+      "paths": [
+        "mobile/src/session/native-chat/composer/menus/use-mobile-native-chat-composer-menu.ts",
+        "src/shared/native-chat/input/composer/native-chat-composer-autocomplete.ts",
+        "src/shared/native-chat/input/composer/native-chat-picker-triggers.ts"
+      ],
+      "unit": [],
+      "unitSupport": [],
+      "mobile": [
+        "mobile/src/session/native-chat/composer/menus/use-mobile-native-chat-composer-menu-mid-prompt.test.ts"
+      ],
+      "e2e": [],
+      "checks": [],
+      "appProof": {
+        "surface": "mobile",
+        "steps": "iOS Simulator paired with an isolated headless host (memory orca-mobile-simulator-proof-recipe: dist Orca.app run with --serve --mobile-pairing, short profile dir, --password-store=basic --use-mock-keychain, ORCA_BACKGROUND_LAUNCH=1; Release simulator build with ARCHS=arm64; tap/type through `orca emulator attach <udid> --worktree path:<repo>`). In a throwaway workspace with a skill ~/.claude/skills/liem-test-skill/SKILL.md in the throwaway HOME, open a Claude chat on the phone and type 'fix this then /liem': the menu lists /liem-test-skill; tapping it leaves 'fix this then /liem-test-skill '. Typing 'open src/main' or 'run /usr/bin' opens no menu. Screenshot with `xcrun simctl io <udid> screenshot`, then delete the workspace and stop the host."
+      }
+    },
+    {
+      "id": "mobile-expo-dev-launcher-xcode27-0",
+      "title": "iOS app builds with Xcode 27.0 (expo-dev-launcher iOS 27.1 API gate)",
+      "commits": [],
+      "paths": [
+        "mobile/patches/expo-dev-launcher@58.1.1.patch",
+        "mobile/pnpm-workspace.yaml",
+        "mobile/pnpm-lock.yaml"
+      ],
+      "unit": ["config/scripts/mobile-expo-dev-launcher-xcode27-patch.test.mjs"],
+      "unitSupport": [],
+      "mobile": [],
+      "e2e": [],
+      "checks": [],
+      "appProof": {
+        "surface": "mobile",
+        "steps": "Build the iOS app for a device with Xcode 27.0 (expo prebuild, pod install, xcodebuild Release generic/platform=iOS). BEFORE: BUILD FAILED with `cannot find 'axisBehavior' in scope` in expo-dev-launcher DevLauncherToolbar.swift. AFTER: BUILD SUCCEEDED and the app launches on an iOS 27 iPhone. Retire this entry once the Mac runs Xcode 27.1+ or Expo ships a dev-launcher that gates on the SDK."
       }
     }
   ]

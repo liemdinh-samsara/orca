@@ -1,8 +1,8 @@
+import { isEligibleLocalCertificateHost } from './browser/navigation/browser-url'
 import {
-  isEligibleLocalCertificateHost,
   isValidDnsName,
   normalizeCertificateHostname
-} from './browser-url'
+} from './browser/navigation/scheme-less-host-port'
 
 // Why: Samsara devboxes serve dev servers on their own hostnames with self-signed localhost certificates.
 const PROCEED_ELIGIBLE_HOST_SUFFIXES = ['.devbox.internal.samsara.com']

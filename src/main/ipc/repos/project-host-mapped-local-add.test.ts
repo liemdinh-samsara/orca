@@ -1,48 +1,39 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type * as GitRunner from '../../git/runner'
-import type * as RepoModule from '../../git/repo'
+import type { IpcHandleListener, IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 
-const { reposMocks, moduleMocks } = await vi.hoisted(async () => {
-  const moduleMocks = await import('../repos-remote-test-harness')
-  return { reposMocks: moduleMocks.createReposIpcMocks(), moduleMocks }
-})
-
-vi.mock('electron', () => ({
-  ...moduleMocks.electronModuleMock(reposMocks),
-  ipcRenderer: { invoke: vi.fn() }
-}))
-vi.mock('../../git/repo', async (importOriginal) =>
-  moduleMocks.gitRepoModuleMock(await importOriginal<typeof RepoModule>())
-)
-vi.mock('../../git/runner', async (importOriginal) =>
-  moduleMocks.gitRunnerModuleMock(reposMocks, await importOriginal<typeof GitRunner>())
-)
-vi.mock('../../git/worktree-scan-cache', async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  ...moduleMocks.gitWorktreeModuleMock(reposMocks)
-}))
-vi.mock('../registered-worktree-roots-cache', () =>
-  moduleMocks.registeredWorktreeRootsCacheModuleMock(reposMocks)
-)
-vi.mock('../../worktree-root-preparation', () =>
-  moduleMocks.worktreeRootPreparationModuleMock(reposMocks)
-)
-
-const { setupProjectAtMappedPath, emitRepoAdded } = vi.hoisted(() => ({
+const mocks = vi.hoisted(() => ({
   setupProjectAtMappedPath: vi.fn(),
-  emitRepoAdded: vi.fn()
+  emitRepoAdded: vi.fn(),
+  invalidateAuthorizedRootsCache: vi.fn(),
+  prepareLocalWorktreeRootForRepo: vi.fn(),
+  restoreOrphanedChats: vi.fn()
 }))
-vi.mock('./project-host-mapped-setup', () => ({ setupProjectAtMappedPath }))
-vi.mock('./repo-added-telemetry', () => ({ emitRepoAdded }))
-vi.mock('../folder-repo-git-upgrade-wake', () => ({ wakeFolderRepoGitUpgradeWatch: vi.fn() }))
-vi.mock('../worktree-base-directory-watcher', () => ({
+
+vi.mock('electron', () => ({ ipcRenderer: { invoke: vi.fn() } }))
+vi.mock('./project-host-mapped-setup', () => ({
+  setupProjectAtMappedPath: mocks.setupProjectAtMappedPath
+}))
+vi.mock('./repo-added-telemetry', () => ({ emitRepoAdded: mocks.emitRepoAdded }))
+vi.mock('../worktrees/removal/registered-worktree-roots-cache', () => ({
+  invalidateAuthorizedRootsCache: mocks.invalidateAuthorizedRootsCache
+}))
+vi.mock('../../workspaces/creation/worktree-root-preparation', () => ({
+  prepareLocalWorktreeRootForRepo: mocks.prepareLocalWorktreeRootForRepo
+}))
+vi.mock('../../runtime/repositories/orphaned-chat-restore', () => ({
+  restoreOrphanedChats: mocks.restoreOrphanedChats
+}))
+vi.mock('../worktrees/listing/folder-repo-git-upgrade-wake', () => ({
+  wakeFolderRepoGitUpgradeWatch: vi.fn()
+}))
+vi.mock('../worktrees/creation/worktree-base-directory-watcher', () => ({
   scheduleCurrentWorktreeBaseDirectoryWatcherSync: vi.fn()
 }))
 
-import { ipcMain, ipcRenderer } from 'electron'
-import { registerRepoHandlers } from '../repos'
-import { projectsApi } from '../../../preload/api/projects-bridge'
-import { createRepoHandlerHarness, resetLocalRepoMocks } from '../repos-remote-test-harness'
+import { ipcRenderer } from 'electron'
+import { BACKEND_CATALOG_IPC_INVOKE_CHANNELS } from '../../../shared/backend/backend-runtime-contract'
+import { registerProjectHostSetupHandlers } from './project-host-setup-handlers'
+import { projectsApi } from '../../../preload/api/projects/projects-bridge'
 
 const channel = 'projectHostSetups:setupMappedFolder'
 const args = { projectId: 'project-1', hostId: 'ssh:devbox' as const }
@@ -51,30 +42,51 @@ const result = {
   setup: { id: 'setup-1', projectId: args.projectId, hostId: args.hostId },
   repo: { id: 'repo-1', path: '/home/dev/project', connectionId: 'devbox' }
 }
-const { handlers, mockWindow, captureHandlers } = createRepoHandlerHarness()
+const handlers = new Map<string, IpcHandleListener>()
+const registrar: IpcHandleRegistrar = {
+  handle: (name, listener) => handlers.set(name, listener)
+}
+const mockWindow = { isDestroyed: () => false, webContents: { send: vi.fn() } }
+const mockStore = {}
+const metadata = {
+  enqueueRepositoryMetadata: vi.fn(),
+  resolveRepositoryMetadata: vi.fn(async () => false)
+}
+
+function registerHandlers(): void {
+  Reflect.apply(registerProjectHostSetupHandlers, undefined, [
+    mockWindow,
+    mockStore,
+    metadata,
+    registrar
+  ])
+}
+
+function invokeMapped(rawArgs: unknown): Promise<unknown> {
+  const handler = handlers.get(channel)
+  if (!handler) {
+    throw new Error(`${channel} is not registered`)
+  }
+  return Promise.resolve().then(() => Reflect.apply(handler, undefined, [null, rawArgs]))
+}
 
 beforeEach(() => {
-  resetLocalRepoMocks(reposMocks)
-  setupProjectAtMappedPath.mockReset()
-  emitRepoAdded.mockReset()
-  mockWindow.webContents.send.mockReset()
-  vi.mocked(ipcMain.removeHandler).mockClear()
-  vi.mocked(ipcRenderer.invoke).mockReset()
-  captureHandlers(reposMocks.handleMock)
-  Reflect.apply(registerRepoHandlers, undefined, [mockWindow, reposMocks.mockStore, {}])
+  vi.clearAllMocks()
+  mocks.setupProjectAtMappedPath.mockReset()
+  handlers.clear()
+  registerHandlers()
 })
 
 describe('mapped project folder IPC', () => {
-  it('removes and registers the channel again when the app window changes', () => {
-    expect(ipcMain.removeHandler).toHaveBeenCalledWith(channel)
-    expect(reposMocks.handleMock).toHaveBeenCalledWith(channel, expect.any(Function))
+  // Upstream registers catalog channels once on the backend; there is no per-window removeHandler.
+  it('registers the channel for the backend catalog and again on each registration', () => {
+    expect(BACKEND_CATALOG_IPC_INVOKE_CHANNELS).toContain(channel)
     const original = handlers.get(channel)
+    expect(original).toEqual(expect.any(Function))
 
-    Reflect.apply(registerRepoHandlers, undefined, [mockWindow, reposMocks.mockStore, {}])
+    registerHandlers()
 
-    expect(
-      vi.mocked(ipcMain.removeHandler).mock.calls.filter(([name]) => name === channel)
-    ).toHaveLength(2)
+    expect(handlers.get(channel)).toEqual(expect.any(Function))
     expect(handlers.get(channel)).not.toBe(original)
   })
 
@@ -82,32 +94,36 @@ describe('mapped project folder IPC', () => {
     { projectId: '', hostId: args.hostId },
     { projectId: args.projectId, hostId: '' }
   ])('rejects invalid mapped setup arguments %j before setup', async (invalidArgs) => {
-    await expect(handlers.get(channel)!(null, invalidArgs)).rejects.toThrow(
+    await expect(invokeMapped(invalidArgs)).rejects.toThrow(
       'project_host_setup_mapped_invalid_args'
     )
-    expect(setupProjectAtMappedPath).not.toHaveBeenCalled()
-    expect(reposMocks.invalidateAuthorizedRootsCacheMock).not.toHaveBeenCalled()
+    expect(mocks.setupProjectAtMappedPath).not.toHaveBeenCalled()
+    expect(mocks.invalidateAuthorizedRootsCache).not.toHaveBeenCalled()
     expect(mockWindow.webContents.send).not.toHaveBeenCalled()
   })
 
   it.each([false, true])(
     'finishes a ready setup with alreadyExisted=%s',
     async (alreadyExisted) => {
-      setupProjectAtMappedPath.mockResolvedValue({ status: 'ready', result, alreadyExisted })
+      mocks.setupProjectAtMappedPath.mockResolvedValue({ status: 'ready', result, alreadyExisted })
 
-      await expect(handlers.get(channel)!(null, args)).resolves.toEqual({ status: 'ready', result })
+      await expect(invokeMapped(args)).resolves.toEqual({ status: 'ready', result })
 
-      expect(setupProjectAtMappedPath).toHaveBeenCalledExactlyOnceWith(reposMocks.mockStore, args)
-      expect(reposMocks.invalidateAuthorizedRootsCacheMock).toHaveBeenCalledTimes(1)
+      expect(mocks.setupProjectAtMappedPath).toHaveBeenCalledExactlyOnceWith(
+        mockStore,
+        args,
+        metadata
+      )
+      expect(mocks.invalidateAuthorizedRootsCache).toHaveBeenCalledTimes(1)
       expect(mockWindow.webContents.send).toHaveBeenCalledExactlyOnceWith('repos:changed')
-      expect(emitRepoAdded).toHaveBeenCalledExactlyOnceWith('folder_picker', alreadyExisted)
+      expect(mocks.emitRepoAdded).toHaveBeenCalledExactlyOnceWith('folder_picker', alreadyExisted)
       if (alreadyExisted) {
-        expect(reposMocks.prepareLocalWorktreeRootForRepoMock).toHaveBeenCalledExactlyOnceWith(
-          reposMocks.mockStore,
+        expect(mocks.prepareLocalWorktreeRootForRepo).toHaveBeenCalledExactlyOnceWith(
+          mockStore,
           result.repo
         )
       } else {
-        expect(reposMocks.prepareLocalWorktreeRootForRepoMock).not.toHaveBeenCalled()
+        expect(mocks.prepareLocalWorktreeRootForRepo).not.toHaveBeenCalled()
       }
     }
   )
@@ -118,14 +134,14 @@ describe('mapped project folder IPC', () => {
       reason: 'not-found',
       suggestedPath: '/home/dev/project'
     }
-    setupProjectAtMappedPath.mockResolvedValue(outcome)
+    mocks.setupProjectAtMappedPath.mockResolvedValue(outcome)
 
-    await expect(handlers.get(channel)!(null, args)).resolves.toBe(outcome)
+    await expect(invokeMapped(args)).resolves.toBe(outcome)
 
-    expect(reposMocks.invalidateAuthorizedRootsCacheMock).not.toHaveBeenCalled()
+    expect(mocks.invalidateAuthorizedRootsCache).not.toHaveBeenCalled()
     expect(mockWindow.webContents.send).not.toHaveBeenCalled()
-    expect(emitRepoAdded).not.toHaveBeenCalled()
-    expect(reposMocks.prepareLocalWorktreeRootForRepoMock).not.toHaveBeenCalled()
+    expect(mocks.emitRepoAdded).not.toHaveBeenCalled()
+    expect(mocks.prepareLocalWorktreeRootForRepo).not.toHaveBeenCalled()
   })
 
   it('exposes the same arguments and outcome through the preload bridge', async () => {

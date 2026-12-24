@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { SshTarget } from '../../shared/ssh-types'
+import type { SshTarget } from '../../shared/remote-runtime/ssh/ssh-types'
 import {
   closeTestStores,
   createStore,
@@ -10,7 +10,7 @@ import {
   testState,
   writeDataFile
 } from '../persistence/persistence-test-harness'
-import { SshConnectionStore } from '../ssh/connection/ssh-connection-store'
+import { SshConnectionStore } from '../ssh/targets/ssh-connection-store'
 
 vi.mock('electron', () => ({
   app: { getPath: () => testState.dir },

@@ -1,14 +1,12 @@
 import type { AppState } from '../../../types'
 import type { WorktreeLineage } from '../../../../../../shared/worktree/lineage-types'
 import type { CrossHostLineageEndpoint } from '../../../../../../shared/worktree/cross-host-lineage-request'
-import { findWorktreeById } from '../../worktree-helpers'
-import { selectWorktreesByRepo } from '../../../workspace-record-selectors'
+import { findFirstIndexedWorktree } from '../../../../lib/workspace/ownership/worktree-runtime-owner-index'
+import { selectWorktreesByRepo } from '../../../workspaces/catalog/workspace-record-fields'
 import type { WorktreeSliceGet, WorktreeSliceSet } from '../listing/worktree-slice-types'
 import { getWorktreeHostId, isCrossHostWorktreeLineage } from './worktree-lineage-host-merge'
-import {
-  projectLocalWorktreeLineageUpdate,
-  projectWorktreeLineageToWorkspaceLineage
-} from './worktree-lineage-refresh'
+import { projectLocalWorktreeLineageUpdate } from './worktree-lineage-refresh'
+import { projectWorktreeLineageToWorkspaceLineage } from './workspace-lineage-update-projection'
 
 type LineageHostState = Pick<
   AppState,
@@ -19,7 +17,7 @@ export function crossHostLineageEndpoint(
   state: LineageHostState,
   worktreeId: string
 ): CrossHostLineageEndpoint | null {
-  const worktree = findWorktreeById(selectWorktreesByRepo(state), worktreeId)
+  const worktree = findFirstIndexedWorktree(selectWorktreesByRepo(state), worktreeId)
   const hostId = getWorktreeHostId(state, worktreeId)
   if (!worktree?.instanceId || !hostId) {
     return null

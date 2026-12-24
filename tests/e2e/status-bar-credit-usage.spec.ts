@@ -3,10 +3,10 @@
  * 5h/weekly windows; the status bar must still show their usage instead of "No usage data".
  */
 
-import type { Page } from '@stablyai/playwright-test'
-import type { ProviderRateLimits } from '../../src/shared/rate-limit-types'
-import { expect, test } from './helpers/orca-app'
-import { ensureTerminalVisible, waitForSessionReady } from './helpers/store'
+import { expect, type Page } from '@stablyai/playwright-test'
+import type { ProviderRateLimits } from '../../src/shared/agent-usage/rate-limits/rate-limit-types'
+import { test } from './desktop/electron-fixtures/orca-app'
+import { ensureTerminalVisible, waitForSessionReady } from './desktop/renderer-probes/store'
 
 const claude: ProviderRateLimits = {
   provider: 'claude',
@@ -58,7 +58,7 @@ test('shows credit-only usage in the status bar and usage popover', async ({ orc
   await ensureTerminalVisible(orcaPage)
   await pushUsage(orcaPage)
 
-  const footer = orcaPage.locator('.status-bar-usage-cluster')
+  const footer = orcaPage.locator('[data-usage-row]')
   await expect(footer.locator('[data-usage-chip="claude"]')).toContainText('$19.60 / $1,000')
   await expect(footer.locator('[data-usage-chip="codex"]')).toContainText('2%')
 

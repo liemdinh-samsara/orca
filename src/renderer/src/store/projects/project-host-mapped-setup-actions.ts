@@ -2,17 +2,17 @@ import type { StateCreator } from 'zustand'
 import { toast } from 'sonner'
 import type { AppState } from '../types'
 import { translate } from '@/i18n/i18n'
-import { parseExecutionHostId } from '../../../../shared/execution-host'
-import { getManagedOrcadSshTargetId } from '../../../../shared/managed-orcad-execution-host'
+import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { getManagedOrcadSshTargetId } from '../../../../shared/execution-host/managed-orcad-execution-host'
 import type {
   ProjectHostMappedFolder,
   ProjectHostMappedSetupArgs,
   ProjectHostMappedSetupOutcome
-} from '../../../../shared/project-types'
-import { normalizeProjectRow } from '../../../../shared/project-catalog-row-normalization'
+} from '../../../../shared/project/project-types'
+import { normalizeProjectRow } from '../../../../shared/project/catalog/project-catalog-row-normalization'
 import { resolveWorkspaceStartCwd } from '../../../../shared/workspace-start-path'
 import type { RepoSlice } from '../repos/repo-state'
-import { adoptFromEndpoint } from '../adopt-from-endpoint'
+import { adoptFromEndpoint } from '../host-catalog/endpoint-catalog-adoption'
 import { getProjectSetupRuntimeTarget } from './project-host-routing'
 import { mergeProjectHostSetupResult } from './project-host-setup-result-merge'
 

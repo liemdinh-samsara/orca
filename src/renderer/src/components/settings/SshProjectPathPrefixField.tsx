@@ -1,16 +1,20 @@
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useFieldError } from '@/components/ui/field-error'
 import { translate } from '@/i18n/i18n'
 
 export function SshProjectPathPrefixField({
   value,
   disabled,
+  error,
   onChange
 }: {
   value: string
   disabled: boolean
+  error?: string
   onChange: (value: string) => void
 }): React.JSX.Element {
+  const fieldError = useFieldError(error ?? null)
   return (
     <div className="space-y-1.5">
       <Label htmlFor="ssh-project-path-prefix">
@@ -21,6 +25,7 @@ export function SshProjectPathPrefixField({
       </Label>
       <Input
         id="ssh-project-path-prefix"
+        {...fieldError.props}
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
@@ -30,6 +35,7 @@ export function SshProjectPathPrefixField({
         )}
         spellCheck={false}
       />
+      {fieldError.hint}
       <p className="text-[11px] text-muted-foreground">
         {translate(
           'auto.components.settings.SshTargetForm.projectPathPrefixHelp',

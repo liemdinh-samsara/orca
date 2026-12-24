@@ -1,5 +1,5 @@
-import type { ExecutionHostId } from '../../../../shared/execution-host'
-import { sharesDesktopWorktreeLineageBoundary } from '../../../../shared/resolved-worktree-lineage'
+import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { sharesDesktopWorktreeLineageBoundary } from '../../../../shared/worktree/lineage/resolved-worktree-lineage'
 import { hostWorktreeTarget } from '../../../../shared/worktree/host-qualified-identity'
 import type { WorktreeLineage } from '../../../../shared/worktree/lineage-types'
 import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'

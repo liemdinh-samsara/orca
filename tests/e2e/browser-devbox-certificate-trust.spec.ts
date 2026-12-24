@@ -3,16 +3,16 @@
  * certificates; the warning must offer "Proceed Anyway" there, not only on localhost.
  */
 
-import type { Page } from '@stablyai/playwright-test'
+import { expect, type Page } from '@stablyai/playwright-test'
 
-import { expect, test } from './helpers/orca-app'
+import { test } from './desktop/electron-fixtures/orca-app'
 import {
   ensureTerminalVisible,
   getActiveWorktreeId,
   waitForActiveWorktree,
   waitForSessionReady
-} from './helpers/store'
-import { startLocalHttpsServer } from './helpers/local-https-test-server'
+} from './desktop/renderer-probes/store'
+import { startLocalHttpsServer } from './browser/local-https/local-https-test-server'
 
 const DEVBOX_HOST = 'orca-e2e.3.us-west-2.devbox.internal.samsara.com'
 

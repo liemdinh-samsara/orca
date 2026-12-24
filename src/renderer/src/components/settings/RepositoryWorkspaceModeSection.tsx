@@ -1,9 +1,9 @@
-import type { Repo } from '../../../../shared/repo-types'
+import type { Repo } from '../../../../shared/repository/repo-types'
 import { normalizeWorkspaceStartPath } from '../../../../shared/workspace-start-path'
 import { Label } from '../ui/label'
 import { RepoSettingsDraftInput } from './repository/RepositorySettingsDraftInput'
-import { SearchableSetting } from './SearchableSetting'
-import { SettingsRow, SettingsSwitch } from './SettingsFormControls'
+import { SearchableSetting } from './section-layout/SearchableSetting'
+import { SettingsSwitchRow } from './form-controls/SettingsFormControls'
 import { translate } from '@/i18n/i18n'
 
 type RepositoryWorkspaceModeSectionProps = {
@@ -39,21 +39,15 @@ export function RepositoryWorkspaceModeSection({
         keywords={[repo.displayName, 'monolith', 'monorepo', 'in place', 'worktree', 'sub project']}
         forceVisible={forceVisible}
       >
-        <SettingsRow
-          labelId={`in-place-workspaces-${repo.id}`}
+        <SettingsSwitchRow
           label={inPlaceTitle}
           description={translate(
             'components.settings.RepositoryWorkspaceModeSection.inPlaceDescription',
             'New workspaces share this checkout and its branch instead of creating a git worktree. Useful for large monorepos.'
           )}
-          control={
-            <SettingsSwitch
-              checked={repo.inPlaceWorkspaces === true}
-              ariaLabelledBy={`in-place-workspaces-${repo.id}`}
-              onChange={() =>
-                void updateRepo(repo.id, { inPlaceWorkspaces: repo.inPlaceWorkspaces !== true })
-              }
-            />
+          checked={repo.inPlaceWorkspaces === true}
+          onChange={() =>
+            void updateRepo(repo.id, { inPlaceWorkspaces: repo.inPlaceWorkspaces !== true })
           }
         />
       </SearchableSetting>

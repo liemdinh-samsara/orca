@@ -1,6 +1,10 @@
-import type { Page } from '@stablyai/playwright-test'
-import { expect, test } from './helpers/orca-app'
-import { ensureTerminalVisible, waitForActiveWorktree, waitForSessionReady } from './helpers/store'
+import { expect, type Page } from '@stablyai/playwright-test'
+import { test } from './desktop/electron-fixtures/orca-app'
+import {
+  ensureTerminalVisible,
+  waitForActiveWorktree,
+  waitForSessionReady
+} from './desktop/renderer-probes/store'
 
 type PaneSnapshot = {
   groupIds: string[]
@@ -46,6 +50,10 @@ test('opens new browser tabs in a right-hand pane with vertical tabs', async ({ 
 
   await openNewBrowserTab(orcaPage, terminalGroupId)
   await expect.poll(async () => (await readPanes(orcaPage, worktreeId)).groupIds).toHaveLength(2)
+  // Why poll: v1.4.321 registers the browser tab after main creates the pane.
+  await expect
+    .poll(async () => (await readPanes(orcaPage, worktreeId)).browserGroupIds)
+    .toHaveLength(1)
   const first = await readPanes(orcaPage, worktreeId)
   const sidePaneId = first.groupIds.find((id) => id !== terminalGroupId)!
   expect(first.layout).toMatchObject({

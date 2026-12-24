@@ -1,6 +1,6 @@
 import React from 'react'
-import { useAppStore } from '@/store'
-import type { NeedsProjectHostOption } from './new-workspace-composer-card-props'
+import { appStoreActions } from '@/store/actions'
+import type { NeedsSetupProjectHostOption as NeedsProjectHostOption } from '@/lib/workspace/creation/project-host-setup-options'
 
 type MappedProjectLocationOptions = {
   onProjectHostSetupChange?: (setupId: string) => void
@@ -18,14 +18,14 @@ export function useMappedProjectLocation({
   handleSetLocation: (option: NeedsProjectHostOption) => void
 } {
   const [suggestedPath, setSuggestedPath] = React.useState<string | null>(null)
-  const setupProjectMappedFolder = useAppStore((state) => state.setupProjectMappedFolder)
   // Why a ref: the caller passes a fresh opener each render; the callback stays stable.
   const openDialogRef = React.useRef(openDialog)
   openDialogRef.current = openDialog
   const handleSetLocation = React.useCallback(
     (option: NeedsProjectHostOption): void => {
-      void setupProjectMappedFolder({ projectId: option.projectId, hostId: option.hostId }).then(
-        (outcome) => {
+      void appStoreActions
+        .setupProjectMappedFolder({ projectId: option.projectId, hostId: option.hostId })
+        .then((outcome) => {
           if (outcome?.status === 'ready') {
             onProjectHostSetupChange?.(outcome.result.setup.id)
             return
@@ -33,10 +33,9 @@ export function useMappedProjectLocation({
           setSuggestedPath(outcome?.suggestedPath ?? null)
           openDialogRef.current(option)
           onNestedDialogOpenChange?.(true)
-        }
-      )
+        })
     },
-    [onNestedDialogOpenChange, onProjectHostSetupChange, setupProjectMappedFolder]
+    [onNestedDialogOpenChange, onProjectHostSetupChange]
   )
   return { suggestedPath, handleSetLocation }
 }

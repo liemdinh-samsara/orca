@@ -69,7 +69,10 @@ describe('buildRunPlan', () => {
   it('defaults to unit, mobile and checks, with deduped files and argv arrays', () => {
     const steps = plan()
     expect(steps.map(({ kind }) => kind)).toEqual(['unit', 'unit', 'mobile', 'checks', 'checks'])
-    expect(steps[0].args).toEqual(['config/scripts/ensure-native-runtime.mjs', '--runtime=node'])
+    expect(steps[0].args).toEqual([
+      'config/scripts/native-build/node-addons/ensure-native-runtime.mjs',
+      '--runtime=node'
+    ])
     expect(steps[1].args).toEqual([
       'pnpm.cjs',
       'exec',
@@ -345,7 +348,7 @@ describe('run execution with fake processes', () => {
       'failed'
     ])
     expect(run.mock.calls.at(-1)[0].args).toEqual([
-      'config/scripts/ensure-native-runtime.mjs',
+      'config/scripts/native-build/node-addons/ensure-native-runtime.mjs',
       '--runtime=node'
     ])
   })

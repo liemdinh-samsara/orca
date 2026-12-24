@@ -1,4 +1,6 @@
+import { withStatusTransaction } from '../status-transaction/status-transaction-boundary'
 import { createAgentStatusSlice } from './agent-status/agent-status'
+import { createPaneForegroundAgentSlice } from './agent-status/pane-authority/pane-foreground-agent'
 import { vi, type Mock } from 'vitest'
 import { create } from 'zustand'
 import type { AppState } from '../types'
@@ -8,9 +10,9 @@ import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
 import {
   createCompatibleRuntimeStatusResponseIfNeeded,
   type RuntimeEnvironmentCallRequest
-} from '../../runtime/runtime-compatibility-test-fixture'
-import { clearRuntimeCompatibilityCacheForTests } from '../../runtime/runtime-rpc-client'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host'
+} from '../../runtime/rpc/testing/runtime-compatibility-test-fixture'
+import { clearRuntimeCompatibilityCache as clearRuntimeCompatibilityCacheForTests } from '../../runtime/rpc/compatibility/runtime-compatibility-cache'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import type {
   ForgetRemovedWorktreesForExecutionHostArgs,
   ForgetRemovedWorktreesForExecutionHostResult,
@@ -18,25 +20,69 @@ import type {
   HostQualifiedKnownWorktreeResult,
   ListKnownWorktreesForExecutionHostArgs,
   ListDetectedWorktreesArgs
-} from '../../../../shared/detected-worktree-provider-contract'
-import {
-  createWorktreeSlice,
-  resetAuthoritativelyRemovedWorktreeMemoryForTests,
-  resetHostedReviewLinkMutationGenerationForTests
-} from './worktrees'
-import {
-  makeDetectedResult,
-  qualifyDetectedResult,
-  TEST_SSH_AUTHORITY
-} from './worktrees-detected-listing-fixtures'
-import { makeWorktree } from './worktrees-slice-test-fixtures'
+} from '../../../../shared/worktree/catalog/detected-worktree-provider-contract'
+import { createWorktreeSlice } from './worktrees/create-worktree-slice'
+import { resetAuthoritativelyRemovedWorktreeMemoryForTests } from './worktrees/listing/authoritative-worktree-removal-memory'
+import type {
+  DirectSshAuthority,
+  SshProviderEpoch
+} from '../../../../shared/remote-runtime/ssh/ssh-types'
+import { makeWorktree } from './worktrees/worktree.test-fixture'
 import { createWorkspaceAttentionSlice } from './workspace-attention/workspace-attention-slice'
+import { createEphemeralVmLifecycleSlice } from './ephemeral-vm/ephemeral-vm-lifecycle'
 
 /** Bare `vi.fn()` infers @vitest/spy's un-nameable `Procedure`, which breaks declaration emit. */
 export type StubMock<TArgs extends unknown[] = never[]> = Mock<(...args: TArgs) => unknown>
 
 function stubMock<TArgs extends unknown[] = never[]>(): StubMock<TArgs> {
   return vi.fn()
+}
+
+// Why inline: upstream removed its listing fixtures; only the fork's cross-host lineage test uses this.
+function makeDetectedResult(
+  repoId: string,
+  worktrees: Worktree[],
+  overrides: Partial<DetectedWorktreeListResult> = {}
+): DetectedWorktreeListResult {
+  return {
+    repoId,
+    authoritative: true,
+    source: 'git',
+    ...overrides,
+    worktrees: worktrees.map((worktree) => ({
+      ...worktree,
+      ownership: 'orca-managed' as const,
+      selectedCheckout: false,
+      visible: true
+    }))
+  }
+}
+
+const TEST_SSH_AUTHORITY: DirectSshAuthority = {
+  targetId: 'ssh-1',
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a test-only branded epoch literal.
+  providerEpoch: 'provider-ssh-1' as SshProviderEpoch,
+  connectionGeneration: 1
+}
+
+function qualifyDetectedResult(
+  args: ListDetectedWorktreesArgs,
+  result: DetectedWorktreeListResult
+): HostQualifiedDetectedWorktreeResult {
+  return {
+    status: result.authoritative ? 'complete' : 'non-authoritative',
+    providerRequestId: args.providerRequestId,
+    repoId: args.repoId,
+    authority:
+      args.executionHostId === LOCAL_EXECUTION_HOST_ID
+        ? { kind: 'local', executionHostId: LOCAL_EXECUTION_HOST_ID }
+        : {
+            kind: 'direct-ssh',
+            executionHostId: args.executionHostId,
+            ...args.expectedAuthority
+          },
+    result
+  }
 }
 
 export const runtimeEnvironmentCall: Mock<(args: RuntimeEnvironmentCallRequest) => unknown> =
@@ -71,6 +117,7 @@ export const mockApi = {
   worktrees: {
     create: stubMock(),
     adoptProvisionedRoot: stubMock(),
+    runApprovedSetup: stubMock(),
     prefetchCreateBase: stubMock().mockResolvedValue(undefined),
     listDetected: listDetectedMock,
     listKnownForExecutionHost: listKnownForExecutionHostMock,
@@ -86,7 +133,7 @@ export const mockApi = {
       stubMock<[{ worktreeId: string; updates: Partial<WorktreeMeta> }]>().mockResolvedValue(
         undefined
       ),
-    updateLineage: stubMock().mockResolvedValue(null),
+    updateLineage: stubMock().mockResolvedValue({ lineage: null, workspaceLineage: null }),
     setCrossHostLineage: stubMock().mockResolvedValue(null)
   },
   pty: {
@@ -120,7 +167,6 @@ globalThis.window = { api: mockApi }
 
 export function resetRemoteRuntimeMocks() {
   clearRuntimeCompatibilityCacheForTests()
-  resetHostedReviewLinkMutationGenerationForTests()
   runtimeEnvironmentCall.mockReset()
   runtimeEnvironmentTransportCall.mockReset()
   runtimeEnvironmentTransportCall.mockImplementation((args: RuntimeEnvironmentCallRequest) => {
@@ -131,80 +177,91 @@ export function resetRemoteRuntimeMocks() {
 /** Supplies the worktree slice with the minimal UI and runtime state needed to exercise creation and teardown. */
 export function createTestStore() {
   return create<AppState>()(
-    (...a) =>
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: This slice fixture supplies the state read by worktree actions; unrelated slices are intentionally omitted.
-      ({
-        // Why: this test isolates the worktree slice, so it provides only the state surface createWorktreeSlice touches.
-        ...createWorktreeSlice(...a),
-        ...createWorkspaceAttentionSlice(...a),
-        ...createAgentStatusSlice(...a),
-        trustedOrcaHooks: {},
-        sshConnectionStates: new Map([
-          [
-            TEST_SSH_AUTHORITY.targetId,
-            {
-              targetId: TEST_SSH_AUTHORITY.targetId,
-              status: 'connected',
-              error: null,
-              reconnectAttempt: 0,
-              providerEpoch: TEST_SSH_AUTHORITY.providerEpoch,
-              connectionGeneration: TEST_SSH_AUTHORITY.connectionGeneration
-            }
-          ]
-        ]),
-        repos: [],
-        projectHostSetups: [],
-        deleteProjectHostSetup: vi.fn().mockResolvedValue(null),
-        updateFolderWorkspace: vi.fn().mockResolvedValue(true),
-        updateSettings: vi.fn().mockResolvedValue(undefined),
-        openModal: vi.fn(),
-        shutdownWorktreeTerminals: vi.fn().mockResolvedValue(undefined),
-        shutdownWorktreeBrowsers: vi.fn().mockResolvedValue(undefined),
-        deleteManagedBrowserSessionProfile: vi.fn().mockResolvedValue(undefined),
-        ptyIdsByTabId: {},
-        tabsByWorktree: {},
-        tabBarOrderByWorktree: {},
-        pendingReconnectTabByWorktree: {},
-        activeTabIdByWorktree: {},
-        unifiedTabsByWorktree: {},
-        groupsByWorktree: {},
-        activeGroupIdByWorktree: {},
-        layoutByWorktree: {},
-        openFiles: [],
-        editorDrafts: {},
-        markdownViewMode: {},
-        markdownRichModeSizeOverride: {},
-        editorViewMode: {},
-        explorerDisplayRootByWorktree: {},
-        showDotfilesByWorktree: {},
-        expandedDirs: {},
-        gitStatusByWorktree: {},
-        gitStatusHeadByWorktree: {},
-        gitIgnoredPathsByWorktree: {},
-        gitConflictOperationByWorktree: {},
-        trackedConflictPathsByWorktree: {},
-        gitBranchChangesByWorktree: {},
-        gitBranchCompareSummaryByWorktree: {},
-        gitBranchCompareRequestKeyByWorktree: {},
-        gitBranchCompareRequestStatusHeadByWorktree: {},
-        activeFileIdByWorktree: {},
-        activeBrowserTabIdByWorktree: {},
-        browserTabsByWorktree: {},
-        recentlyClosedBrowserTabsByWorktree: {},
-        activeTabTypeByWorktree: {},
-        rightSidebarTab: 'explorer' as const,
-        rightSidebarTabByWorktree: {},
-        activeWorktreeId: null,
-        activeTabId: null,
-        activeFileId: null,
-        activeBrowserTabId: null,
-        activeTabType: 'terminal' as const,
-        reconcileWorktreeTabModel: vi.fn(() => ({
-          activeRenderableTabId: null,
-          renderableTabCount: 0
-        })),
-        refreshGitHubForWorktreeIfStale: vi.fn()
-      }) as unknown as AppState
+    withStatusTransaction(
+      (...a) =>
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: This slice fixture supplies the state read by worktree actions; unrelated slices are intentionally omitted.
+        ({
+          // Why: this test isolates the worktree slice, so it provides only the state surface createWorktreeSlice touches.
+          ...createWorktreeSlice(...a),
+          ...createWorkspaceAttentionSlice(...a),
+          ...createEphemeralVmLifecycleSlice(...a),
+          ...createAgentStatusSlice(...a),
+          ...createPaneForegroundAgentSlice(...a),
+          trustedOrcaHooks: {},
+          acknowledgedAgentsByPaneKey: {},
+          sshConnectionStates: new Map([
+            [
+              TEST_SSH_AUTHORITY.targetId,
+              {
+                targetId: TEST_SSH_AUTHORITY.targetId,
+                status: 'connected',
+                error: null,
+                reconnectAttempt: 0,
+                providerEpoch: TEST_SSH_AUTHORITY.providerEpoch,
+                connectionGeneration: TEST_SSH_AUTHORITY.connectionGeneration
+              }
+            ]
+          ]),
+          repos: [],
+          projectGroups: [],
+          projectHostSetups: [],
+          deleteProjectHostSetup: vi.fn().mockResolvedValue(null),
+          updateFolderWorkspace: vi.fn().mockResolvedValue(true),
+          updateSettings: vi.fn().mockResolvedValue(undefined),
+          openModal: vi.fn(),
+          shutdownWorktreeTerminals: vi.fn().mockResolvedValue(undefined),
+          shutdownWorktreeBrowsers: vi.fn().mockResolvedValue(undefined),
+          deleteManagedBrowserSessionProfile: vi.fn().mockResolvedValue(undefined),
+          ptyIdsByTabId: {},
+          terminalLayoutsByTabId: {},
+          lastKnownRelayPtyIdByTabId: {},
+          deferredSshSessionIdsByTabId: {},
+          pendingReconnectPtyIdByTabId: {},
+          tabsByWorktree: {},
+          tabBarOrderByWorktree: {},
+          pendingReconnectTabByWorktree: {},
+          activeTabIdByWorktree: {},
+          unifiedTabsByWorktree: {},
+          groupsByWorktree: {},
+          activeGroupIdByWorktree: {},
+          layoutByWorktree: {},
+          openFiles: [],
+          editorDrafts: {},
+          markdownViewMode: {},
+          markdownRichModeSizeOverride: {},
+          editorViewMode: {},
+          explorerDisplayRootByWorktree: {},
+          showDotfilesByWorktree: {},
+          notificationsMutedByWorktree: {},
+          expandedDirs: {},
+          gitStatusByWorktree: {},
+          gitStatusHeadByWorktree: {},
+          gitIgnoredPathsByWorktree: {},
+          gitConflictOperationByWorktree: {},
+          trackedConflictPathsByWorktree: {},
+          gitBranchChangesByWorktree: {},
+          gitBranchCompareSummaryByWorktree: {},
+          gitBranchCompareRequestKeyByWorktree: {},
+          gitBranchCompareRequestStatusHeadByWorktree: {},
+          activeFileIdByWorktree: {},
+          activeBrowserTabIdByWorktree: {},
+          browserTabsByWorktree: {},
+          recentlyClosedBrowserTabsByWorktree: {},
+          activeTabTypeByWorktree: {},
+          rightSidebarTab: 'explorer' as const,
+          rightSidebarTabByWorktree: {},
+          activeWorktreeId: null,
+          activeTabId: null,
+          activeFileId: null,
+          activeBrowserTabId: null,
+          activeTabType: 'terminal' as const,
+          reconcileWorktreeTabModel: vi.fn(() => ({
+            activeRenderableTabId: null,
+            renderableTabCount: 0
+          })),
+          refreshGitHubForWorktreeIfStale: vi.fn()
+        }) as unknown as AppState
+    )
   )
 }
 

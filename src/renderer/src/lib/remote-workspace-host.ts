@@ -1,9 +1,9 @@
-import { parseRoutableExecutionHostId } from '../../../shared/execution-host'
-import { isWslHostRuntimeEnvironment } from '../../../shared/runtime-environments'
+import { parseRoutableExecutionHostId } from '../../../shared/execution-host/execution-host'
+import { isWslHostRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { getRepoIdFromWorktreeId } from '../../../shared/worktree/id'
 import type { AppState } from '../store/types'
-import { getConnectionIdFromState } from './connection-owner-resolution'
-import { workspaceOwnerHostId } from './workspace-row-owner-host'
+import { getConnectionIdFromState } from './workspace/ownership/connection-owner-resolution'
+import { workspaceOwnerHostId } from './workspace/ownership/workspace-row-owner-host'
 
 type RemoteWorkspaceHostState = Pick<
   AppState,

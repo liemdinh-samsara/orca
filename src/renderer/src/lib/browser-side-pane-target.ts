@@ -1,5 +1,5 @@
-import type { TabGroupLayoutNode } from '../../../shared/tab-types'
-import { findReusableRightSplitGroupId } from './emulator-right-split-target'
+import type { TabGroupLayoutNode } from '../../../shared/workspace-layout/tab-groups/tab-types'
+import { findReusableRightSplitGroupId } from './simulator/tabs/emulator-right-split-target'
 
 export type BrowserSidePaneTarget =
   | { kind: 'group'; groupId: string; isSidePane: boolean }

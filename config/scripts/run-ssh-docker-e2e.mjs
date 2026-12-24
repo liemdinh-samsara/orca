@@ -1,5 +1,5 @@
 import { runProcessSync } from '@orca/process-host'
-import { resolvePnpmCliInvocation } from './pnpm-cli-invocation.mjs'
+import { resolvePnpmCliInvocation } from './tool-invocation/pnpm-cli-invocation.mjs'
 
 const rawExtraArgs = process.argv.slice(2)
 const extraArgs = rawExtraArgs[0] === '--' ? rawExtraArgs.slice(1) : rawExtraArgs
@@ -15,7 +15,7 @@ const env = {
 if (!process.env.ORCA_E2E_ORCAD_CONVERT_TEMPLATE) {
   console.warn(
     'ORCA_E2E_ORCAD_CONVERT_TEMPLATE is unset, so the managed-host specs will skip. Build one with ' +
-      '`pnpm build:orcad-prebuilds && node config/scripts/build-orcad-template.mjs --targets linux-x64-glibc`.'
+      '`pnpm build:orcad-prebuilds && pnpm build:orcad-template --targets linux-x64-glibc`.'
   )
 }
 
@@ -36,13 +36,11 @@ if (runtimeCode !== 0) {
   process.exit(runtimeCode ?? 1)
 }
 
-// The fork's Docker-backed SSH specs, plus the managed browser-routing journey that carries the
-// fork's Okta Verify loopback case. Upstream runs every ssh-orcad-* spec in its own CI lane.
+// The fork's Docker-backed SSH specs. Upstream runs its own ssh-orcad-* specs in its own CI lane.
 const code = runPnpm([
   'exec',
   'playwright',
   'test',
-  'tests/e2e/ssh-orcad-browser-routing.spec.ts',
   'tests/e2e/ssh-cross-host-workspace-nesting.spec.ts',
   'tests/e2e/ssh-project-path-prefix-setup.spec.ts',
   'tests/e2e/ssh-local-terminal-from-remote-workspace.spec.ts',

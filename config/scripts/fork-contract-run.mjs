@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { performance } from 'node:perf_hooks'
-import { resolvePnpmCliInvocation } from './pnpm-cli-invocation.mjs'
+import { resolvePnpmCliInvocation } from './tool-invocation/pnpm-cli-invocation.mjs'
 import { runProcessSync } from '@orca/process-host'
 
 export const RUN_KINDS = ['unit', 'mobile', 'checks', 'e2e']
@@ -52,7 +52,7 @@ export function buildRunPlan(registry, opts = {}) {
     step(kind, name, pnpm.command, [...pnpm.prefixArgs, ...args], extra)
   const runtime = (kind, name) =>
     step(kind, name, process.execPath, [
-      'config/scripts/ensure-native-runtime.mjs',
+      'config/scripts/native-build/node-addons/ensure-native-runtime.mjs',
       '--runtime=node'
     ])
   const units = featureTestGroups(features, 'unit')

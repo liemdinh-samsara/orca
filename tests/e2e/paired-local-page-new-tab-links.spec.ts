@@ -1,12 +1,12 @@
-import type { Page } from '@stablyai/playwright-test'
-import { expect, test } from './helpers/orca-app'
-import { startBrowserLinkServer } from './helpers/browser-link-server'
-import { launchHeadlessPairedRuntimeHost } from './helpers/headless-paired-runtime-host'
+import { expect, type Page } from '@stablyai/playwright-test'
+import { test } from './desktop/electron-fixtures/orca-app'
+import { startBrowserLinkServer } from './browser/input-navigation/browser-link-server'
+import { launchHeadlessPairedRuntimeHost } from '../layout-owner-e2e/helpers/headless-paired-runtime-host'
 import {
   launchPairedElectronClient,
   type PairedElectronClient
-} from './helpers/paired-electron-client'
-import { waitForPairedClientWorktree } from './helpers/paired-client-host-session'
+} from './remote/paired-runtime/client-hosts/paired-electron-client'
+import { waitForPairedClientWorktree } from './remote/paired-runtime/client-hosts/paired-client-worktree'
 
 // A devbox-served workspace keeps its browser pages on this desktop (browserRuntimeEnvironmentId: null).
 // Links from those pages must open as desktop tabs, not as streamed pages the server can't serve.

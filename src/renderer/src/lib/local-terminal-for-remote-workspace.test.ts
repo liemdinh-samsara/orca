@@ -1,19 +1,25 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { ProjectHostSetup } from '../../../shared/project-types'
-import type { Repo } from '../../../shared/repo-types'
+import type { ProjectHostSetup } from '../../../shared/project/project-types'
+import type { Repo } from '../../../shared/repository/repo-types'
 import type { Worktree } from '../../../shared/worktree/types'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../shared/workspace/identity/floating-workspace-id'
 
 const mocks = vi.hoisted(() => {
   const store: { state: object } = { state: {} }
-  return { store, reveal: vi.fn(), createFloatingTab: vi.fn(async () => null) }
+  return {
+    store,
+    getState: () => mocks.store.state,
+    reveal: vi.fn((_state: object) => true),
+    createFloatingTab: vi.fn(async () => {})
+  }
 })
 
-vi.mock('@/store', () => ({ useAppStore: { getState: () => mocks.store.state } }))
-vi.mock('./floating-workspace-panel-reveal', () => ({
+vi.mock('@/store', () => ({ useAppStore: { getState: mocks.getState } }))
+vi.mock('@/components/floating-terminal/workspace/floating-workspace-panel-reveal', () => ({
   revealFloatingWorkspacePanel: mocks.reveal
 }))
-vi.mock('./floating-workspace-tab-creation', () => ({
-  createFloatingWorkspaceTerminalTab: mocks.createFloatingTab
+vi.mock('@/store/terminals/tabs/creation/terminal-active-workspace-creation', () => ({
+  openNewTerminalTabInWorkspace: mocks.createFloatingTab
 }))
 
 import {
@@ -72,7 +78,8 @@ function devboxState(extra: { setups?: ProjectHostSetup[]; worktreeProjectId?: s
       setup({ id: 'mac', repoId: 'mac', path: '/Users/me/co/mono' })
     ],
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the resolver reads only id, repoId and projectId.
-    worktreesByRepo: { devbox: [worktree as Worktree] }
+    worktreesByRepo: { devbox: [worktree as Worktree] },
+    activeGroupIdByWorktree: { [FLOATING_TERMINAL_WORKTREE_ID]: 'floating-group' }
   }
 }
 
@@ -135,6 +142,7 @@ describe('openLocalTerminalForRemoteWorkspace', () => {
   beforeEach(() => {
     mocks.store.state = devboxState()
     mocks.reveal.mockReset()
+    mocks.reveal.mockReturnValue(true)
     mocks.createFloatingTab.mockClear()
     getFloatingTerminalCwd.mockReset()
     getFloatingTerminalCwd.mockImplementation(async ({ path }) => path)
@@ -149,10 +157,10 @@ describe('openLocalTerminalForRemoteWorkspace', () => {
     expect(getFloatingTerminalCwd).toHaveBeenCalledWith({ path: '/Users/me/co/mono/projects/ray' })
     expect(mocks.reveal).toHaveBeenCalledWith(mocks.store.state)
     expect(mocks.createFloatingTab).toHaveBeenCalledWith(
-      mocks.store.state,
-      undefined,
-      undefined,
-      '/Users/me/co/mono/projects/ray'
+      mocks.getState,
+      FLOATING_TERMINAL_WORKTREE_ID,
+      'floating-group',
+      { startupCwd: '/Users/me/co/mono/projects/ray' }
     )
   })
 
@@ -161,10 +169,10 @@ describe('openLocalTerminalForRemoteWorkspace', () => {
     await openLocalTerminalForRemoteWorkspace('devbox::/home/ubuntu/co/mono')
     expect(getFloatingTerminalCwd).toHaveBeenCalledWith({ path: '/Users/me/co/mono/projects/ray' })
     expect(mocks.createFloatingTab).toHaveBeenCalledWith(
-      mocks.store.state,
-      undefined,
-      undefined,
-      undefined
+      mocks.getState,
+      FLOATING_TERMINAL_WORKTREE_ID,
+      'floating-group',
+      {}
     )
   })
 
@@ -187,6 +195,12 @@ describe('openLocalTerminalForRemoteWorkspace', () => {
     expect(mocks.createFloatingTab).not.toHaveBeenCalled()
   })
 
+  it('creates no terminal when the floating workspace cannot be shown here', async () => {
+    mocks.reveal.mockReturnValueOnce(false)
+    await openLocalTerminalForRemoteWorkspace('devbox::/home/ubuntu/co/mono')
+    expect(mocks.createFloatingTab).not.toHaveBeenCalled()
+  })
+
   it("falls back to the floating terminal's own folder without a local checkout", async () => {
     mocks.store.state = devboxState({ setups: [] })
 
@@ -194,10 +208,10 @@ describe('openLocalTerminalForRemoteWorkspace', () => {
 
     expect(getFloatingTerminalCwd).not.toHaveBeenCalled()
     expect(mocks.createFloatingTab).toHaveBeenCalledWith(
-      mocks.store.state,
-      undefined,
-      undefined,
-      undefined
+      mocks.getState,
+      FLOATING_TERMINAL_WORKTREE_ID,
+      'floating-group',
+      {}
     )
   })
 })

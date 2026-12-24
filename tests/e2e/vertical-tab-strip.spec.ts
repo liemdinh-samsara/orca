@@ -12,7 +12,7 @@ async function createBrowserSplitWithTabs(
   page: Page,
   count: number
 ): Promise<{ worktreeId: string; groupId: string; tabIds: string[] }> {
-  return page.evaluate((tabCount) => {
+  const { worktreeId, groupId } = await page.evaluate((tabCount) => {
     const state = window.__store!.getState()
     const worktreeId = state.activeWorktreeId!
     const rootGroupId = state.ensureWorktreeRootGroup(worktreeId)
@@ -28,11 +28,13 @@ async function createBrowserSplitWithTabs(
       })
     }
     state.focusGroup(worktreeId, groupId)
-    const group = window
-      .__store!.getState()
-      .groupsByWorktree[worktreeId].find((candidate) => candidate.id === groupId)!
-    return { worktreeId, groupId, tabIds: [...group.tabOrder] }
+    return { worktreeId, groupId }
   }, count)
+  // Why poll: the group's tab order now fills in after createBrowserTab returns.
+  await expect
+    .poll(async () => (await readGroup(page, worktreeId, groupId)).tabOrder.length)
+    .toBe(count)
+  return { worktreeId, groupId, tabIds: (await readGroup(page, worktreeId, groupId)).tabOrder }
 }
 
 async function readGroup(
@@ -112,11 +114,25 @@ test('shows a pane tabs as a vertical list that activates and reorders', async (
     before: { top: '0px', height: '2px' },
     after: { bottom: '0px', height: '2px' }
   })
-  const activeIndicator = orcaPage.locator('.vertical-tab-strip .tab-active-indicator').first()
-  const marker = await activeIndicator.boundingBox()
-  expect(marker).not.toBeNull()
-  expect(marker!.x).toBeCloseTo(first.x, 0)
-  expect(marker!.width).toBeCloseTo(2, 0)
+  // Upstream marks the active tab with a pill fill (no underline), so the active row must be filled
+  // across the whole list while its inactive neighbours are not.
+  const activeRow = orcaPage.locator('.vertical-tab-strip [data-tab-id][data-active="true"]')
+  await expect(activeRow).toHaveCount(1)
+  const list = (await orcaPage.locator('.vertical-tab-strip').boundingBox())!
+  const marker = (await activeRow.boundingBox())!
+  expect(Math.abs(marker.x - list.x)).toBeLessThanOrEqual(1)
+  expect(Math.abs(marker.width - list.width)).toBeLessThanOrEqual(1)
+  const fills = await rows.evaluateAll((elements) =>
+    elements.map((element) => ({
+      active: element.getAttribute('data-active') === 'true',
+      background: getComputedStyle(element).backgroundColor
+    }))
+  )
+  const activeFill = fills.find((fill) => fill.active)!.background
+  expect(activeFill).not.toBe('rgba(0, 0, 0, 0)')
+  for (const fill of fills.filter((candidate) => !candidate.active)) {
+    expect(fill.background).not.toBe(activeFill)
+  }
 
   // Drag the last row onto the top half of the first row: it moves to the front.
   await orcaPage.mouse.move(third.x + 40, third.y + third.height / 2)
